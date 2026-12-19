@@ -1,0 +1,40 @@
+name: Import verified episodes and movies
+on:
+  push:
+    branches: [feature/verified-embeds]
+    paths: ['.github/workflows/import-embeds.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: shinobi-embed-import-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  import:
+    if: github.ref_name == 'feature/verified-embeds'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test importer matching rules
+        run: python3 -m unittest discover -s scripts -p 'test_import_embeds.py'
+      - name: Retry remaining title and movie matches
+        continue-on-error: true
+        run: timeout 50m python3 scripts/import_embeds.py --delay 1.5 --skip-index-gap
+      - name: Save verified catalog and unresolved report
+        if: always() && !cancelled()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/js/data/embeds.js embed-import-report.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update verified episode and movie catalog"
+            git push origin HEAD:feature/verified-embeds
+          fi
+      - name: Test complete catalog and player integration
+        run: npm test
+      - name: Require all entries available from the current source
+        if: always() && !cancelled()
+        run: |
+          python3 -c 'import json; r=json.load(open("embed-import-report.json")); expected={f"naruto-{n}" for n in range(171,220)}; print("Available",r["available"],"/",r["total"],"title-verified",r["verified"],"user-supplied",len(r["user_supplied"])); assert set(r["unresolved"]) == expected and r["total"]==731 and r["available"]==682 and r["verified"]+len(r["user_supplied"])==682, "Additional unresolved entries remain; inspect report"'
+

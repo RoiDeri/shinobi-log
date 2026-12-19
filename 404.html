@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Redirecting… · Shinobi Log</title>
+<script>
+  // GitHub Pages serves this for any unknown path. Send old links (Home.html, Tracker.html, …)
+  // to the right page. On a project site (user.github.io/<repo>/) the app lives under /<repo>/.
+  (function () {
+    var seg = location.pathname.split('/').filter(Boolean);
+    var base = /\.github\.io$/.test(location.hostname) && seg.length ? '/' + seg[0] + '/' : '/';
+    var last = (seg[seg.length - 1] || '').toLowerCase();
+    location.replace(base + (last === 'tracker.html' ? 'tracker.html' : '') + location.hash);
+  })();
+</script>
+</head>
+<body style="font-family:system-ui,sans-serif;padding:2rem">
+  <p>Page not found. <a href="./">Go to Shinobi Log</a>.</p>
+</body>
+</html>

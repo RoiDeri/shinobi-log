@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" class="page-home">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- The in-site player may only load (and navigate to) these video hosts: an ad inside the player
+     can't load another site in its place. Keep in sync with the hosts in assets/js/data/embeds.js
+     (tests/csp.test.js checks this). Only frames are restricted. -->
+<meta http-equiv="Content-Security-Policy" content="frame-src https://www.mp4upload.com https://mp4upload.com https://drive.google.com https://docs.google.com">
+<title>Home · Shinobi Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fbf6f0">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="assets/img/icon.svg">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="auth-overlay" id="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
+  <div class="auth-card">
+    <div class="auth-mark" aria-hidden="true">忍</div>
+    <h2 id="auth-title">Shinobi Log</h2>
+    <p>Sign in to sync your progress across devices — or keep it on this device.</p>
+    <button class="auth-google" id="auth-google" type="button">Continue with Google</button>
+    <div class="auth-or">or</div>
+    <form id="auth-email-form">
+      <input type="email" id="auth-email" name="email" aria-label="Email address" placeholder="you@example.com" autocomplete="email" spellcheck="false" required>
+      <button type="submit">Email me a magic link</button>
+    </form>
+    <p class="auth-msg" id="auth-msg" aria-live="polite" hidden></p>
+    <button class="auth-skip" id="auth-skip" type="button">Continue without an account</button>
+  </div>
+</div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="topnav-inner">
+    <a href="index.html" class="brand">
+      <div class="brand-mark">忍</div>
+      <div>
+        <div class="brand-name">Shinobi Log</div>
+        <div class="brand-sub">Watch Tracker</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link active">Home</a>
+      <a href="tracker.html" class="nav-link">Tracker</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <button class="nav-pill" id="auth-btn" type="button" hidden>Sign in</button>
+    <button class="dark-toggle" id="dark-toggle" aria-label="Toggle theme">
+      <svg class="dt-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      <svg class="dt-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line></svg>
+      <span id="dark-label">Dark</span>
+    </button>
+  </div>
+</nav>
+
+<main class="wrapper" id="main">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-fade" aria-hidden="true"></div>
+    <div class="hero-eyebrow">Your Friend Group’s Shinobi Log</div>
+    <h1><span class="accent">Naruto</span>,<br>watched&nbsp;in&nbsp;order.</h1>
+    <p class="hero-tag">Track every episode across the <b>Original Series</b>, <b>Shippuden</b>, and the <b>films</b> — canon, filler, and everything in between, saved locally.</p>
+  </section>
+
+  <!-- SVG GRADIENTS (shared) -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="grad-orange" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#e86018"/>
+        <stop offset="100%" stop-color="#c88810"/>
+      </linearGradient>
+      <linearGradient id="grad-blue" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#4890d0"/>
+        <stop offset="100%" stop-color="#6ab0ee"/>
+      </linearGradient>
+      <linearGradient id="grad-gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#c88810"/>
+        <stop offset="100%" stop-color="#e8b040"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- CONTINUE WATCHING -->
+  <section class="continue-card" id="continue-card">
+    <div>
+      <div class="cc-label"><span class="pulse"></span><span id="cc-label-text">Continue Watching</span></div>
+      <div class="cc-meta" id="cc-meta"></div>
+      <h2 class="cc-title" id="cc-title">Loading…</h2>
+      <div class="cc-arc" id="cc-arc"></div>
+      <div class="cc-actions">
+        <button class="btn-primary" id="cc-play" type="button" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+          Play Episode
+        </button>
+        <button class="btn-primary" id="cc-mark">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"/></svg>
+          Mark as Watched
+        </button>
+        <a href="tracker.html" class="btn-ghost">
+          Open in Tracker
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="cc-progress">
+      <div class="ring-wrap ring-orange">
+        <svg viewBox="0 0 100 100">
+          <circle class="ring-track" cx="50" cy="50" r="44"/>
+          <circle class="ring-fill" id="cc-ring" cx="50" cy="50" r="44" stroke-dasharray="0 276" />
+        </svg>
+        <div class="ring-center">
+          <div>
+            <div class="ring-pct" id="cc-pct">0%</div>
+            <div class="ring-count" id="cc-count">0 / 0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SERIES GRID -->
+  <h3 class="section-title">By Series</h3>
+  <section class="series-grid">
+
+    <a href="tracker.html#series-naruto" class="series-card sc-naruto">
+      <div class="sc-head">
+        <div class="sc-num">PART · I</div>
+        <div class="sc-status" id="status-n">Not Started</div>
+      </div>
+      <div class="sc-content">
+        <div>
+          <h3 class="sc-title">Naruto</h3>
+          <div class="sc-sub">Original Series — 220 episodes</div>
+          <div class="sc-bar-track"><div class="sc-bar-fill" id="bar-n" style="width:0%"></div></div>
+        </div>
+        <div class="sc-ring">
+          <svg viewBox="0 0 100 100">
+            <circle class="sc-ring-track" cx="50" cy="50" r="44"/>
+            <circle class="sc-ring-fill" id="ring-n" cx="50" cy="50" r="44" stroke-dasharray="0 276"/>
+          </svg>
+          <div class="sc-ring-center" id="ring-n-pct">0%</div>
+        </div>
+      </div>
+      <div class="sc-stats">
+        <div>
+          <div class="sc-stat-label">Watched</div>
+          <div class="sc-stat-value" id="stat-n-watched">0 / 220</div>
+        </div>
+        <div>
+          <div class="sc-stat-label">Canon</div>
+          <div class="sc-stat-value" id="stat-n-canon">0 / 0</div>
+        </div>
+      </div>
+    </a>
+
+    <a href="tracker.html#series-shippuden" class="series-card sc-shippuden">
+      <div class="sc-head">
+        <div class="sc-num">PART · II</div>
+        <div class="sc-status" id="status-s">Not Started</div>
+      </div>
+      <div class="sc-content">
+        <div>
+          <h3 class="sc-title">Shippuden</h3>
+          <div class="sc-sub">Part II — 500 episodes</div>
+          <div class="sc-bar-track"><div class="sc-bar-fill" id="bar-s" style="width:0%"></div></div>
+        </div>
+        <div class="sc-ring">
+          <svg viewBox="0 0 100 100">
+            <circle class="sc-ring-track" cx="50" cy="50" r="44"/>
+            <circle class="sc-ring-fill" id="ring-s" cx="50" cy="50" r="44" stroke-dasharray="0 276"/>
+          </svg>
+          <div class="sc-ring-center" id="ring-s-pct">0%</div>
+        </div>
+      </div>
+      <div class="sc-stats">
+        <div>
+          <div class="sc-stat-label">Watched</div>
+          <div class="sc-stat-value" id="stat-s-watched">0 / 500</div>
+        </div>
+        <div>
+          <div class="sc-stat-label">Canon</div>
+          <div class="sc-stat-value" id="stat-s-canon">0 / 0</div>
+        </div>
+      </div>
+    </a>
+
+    <a href="tracker.html#series-movies" class="series-card sc-movies">
+      <div class="sc-head">
+        <div class="sc-num">FILMS</div>
+        <div class="sc-status" id="status-m">Not Started</div>
+      </div>
+      <div class="sc-content">
+        <div>
+          <h3 class="sc-title">Movies</h3>
+          <div class="sc-sub">All films — chronological order</div>
+          <div class="sc-bar-track"><div class="sc-bar-fill" id="bar-m" style="width:0%"></div></div>
+        </div>
+        <div class="sc-ring">
+          <svg viewBox="0 0 100 100">
+            <circle class="sc-ring-track" cx="50" cy="50" r="44"/>
+            <circle class="sc-ring-fill" id="ring-m" cx="50" cy="50" r="44" stroke-dasharray="0 276"/>
+          </svg>
+          <div class="sc-ring-center" id="ring-m-pct">0%</div>
+        </div>
+      </div>
+      <div class="sc-stats">
+        <div>
+          <div class="sc-stat-label">Watched</div>
+          <div class="sc-stat-value" id="stat-m-watched">0 / 11</div>
+        </div>
+        <div>
+          <div class="sc-stat-label">Latest</div>
+          <div class="sc-stat-value" id="stat-m-latest">—</div>
+        </div>
+      </div>
+    </a>
+
+  </section>
+
+  <!-- OVERVIEW: progress + quick stats -->
+  <h3 class="section-title">Overview</h3>
+  <section class="overview">
+    <div class="panel">
+      <div class="panel-title">Overall Progress</div>
+      <div class="overall-big">
+        <div class="overall-pct" id="overall-pct">0%</div>
+        <div class="overall-meta">
+          <b id="overall-watched">0 watched</b>
+          <span id="overall-remaining">0 to go</span>
+        </div>
+      </div>
+      <div class="overall-bar">
+        <div class="ob-canon" id="ob-canon" style="width:0%"></div>
+        <div class="ob-filler" id="ob-filler" style="width:0%"></div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:linear-gradient(90deg,var(--orange),var(--gold))"></span>Canon &amp; Movies</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--purple)"></span>Filler</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--bg-2);border:1px solid var(--border)"></span>Unwatched</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Quick Stats</div>
+      <div class="quick-stats">
+        <div class="qstat">
+          <div class="qstat-label">Canon Done</div>
+          <div class="qstat-value orange" id="qs-canon">0</div>
+          <div class="qstat-sub" id="qs-canon-sub">of 0 episodes</div>
+        </div>
+        <div class="qstat">
+          <div class="qstat-label">Filler Done</div>
+          <div class="qstat-value purple" id="qs-filler">0</div>
+          <div class="qstat-sub" id="qs-filler-sub">of 0 episodes</div>
+        </div>
+        <div class="qstat">
+          <div class="qstat-label">Hours Watched</div>
+          <div class="qstat-value gold" id="qs-hours">0</div>
+          <div class="qstat-sub">~23 min/ep · ~95 min/film</div>
+        </div>
+        <div class="qstat">
+          <div class="qstat-label">Last Watched</div>
+          <div class="qstat-value blue" id="qs-last" style="font-size:18px;line-height:1.2">Never</div>
+          <div class="qstat-sub" id="qs-last-sub">&nbsp;</div>
+        </div>
+        <div class="qstat">
+          <div class="qstat-label">Pace</div>
+          <div class="qstat-value green" id="qs-pace">—</div>
+          <div class="qstat-sub" id="qs-pace-sub">episodes / week</div>
+        </div>
+        <div class="qstat">
+          <div class="qstat-label">Projected Finish</div>
+          <div class="qstat-value blue" id="qs-eta" style="font-size:18px;line-height:1.2">—</div>
+          <div class="qstat-sub" id="qs-eta-sub">at current pace</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-bar">
+    <div>
+      <div class="cta-title" id="cta-title">Pick up where you left off</div>
+      <div class="cta-sub">Browse every arc, expand episode lists, and check off as you go.</div>
+    </div>
+    <a href="tracker.html" class="btn-primary">
+      Open Tracker
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </section>
+
+  <footer>
+    Built with <span class="heart">♥</span> for fellow shinobi — progress saved locally in your browser
+  </footer>
+</main>
+
+<script type="module" src="assets/js/pages/home.js?v=5"></script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</body>
+</html>

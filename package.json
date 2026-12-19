@@ -1,0 +1,12 @@
+{
+  "name": "shinobi-log",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Shinobi Log — static Naruto watch tracker",
+  "scripts": {
+    "test": "node --test",
+    "serve": "python -m http.server 8080"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.netlify/
+.vscode/
+
+# SDD scratch (task briefs/reports/ledger)
+.superpowers/
+
+# local Claude Code settings
+.claude/

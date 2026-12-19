@@ -1,0 +1,15 @@
+{
+  "name": "Shinobi Log",
+  "short_name": "Shinobi",
+  "description": "Naruto watch tracker — every episode, every arc.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf6f0",
+  "theme_color": "#e86018",
+  "icons": [
+    { "src": "assets/img/icon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "assets/img/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "assets/img/icon-maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}

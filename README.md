@@ -1,0 +1,135 @@
+# Shinobi Log
+
+A watch tracker for **Naruto**, **Naruto Shippuden** and the **movies**, all in one
+chronological order. Tick off episodes as you go, see what's next, and, if you like, watch
+alongside your friends.
+
+It's a static site: plain HTML, CSS and JavaScript modules. No framework, no build step, no
+server of its own. It runs fully in your browser, and cloud sync is optional.
+
+> Unofficial fan project. Not affiliated with Masashi Kishimoto, Shueisha, Studio Pierrot or
+> any streaming service. No video is hosted here.
+
+## Features
+
+- **One watch order.** All 720 episodes plus the 11 films, with each film slotted in where it
+  fits the story.
+- **Arcs, filler and canon.** Episodes are grouped into arcs (badged canon, mixed or filler) and
+  each episode is marked canon or filler. There's a "no filler" view and an estimate of how much
+  time skipping filler saves.
+- **Spoiler-safe.** Arc names are blurred until you tap to reveal them.
+- **Home dashboard.** Continue-watching card, overall progress, watch pace and a projected
+  finish date.
+- **IMDb ratings** per episode, linking to IMDb.
+- **Light and dark themes.**
+- **Installable and offline (PWA).** Add it to your home screen; it works without a connection.
+- **Optional account** (Google or email magic link) to sync progress live across devices.
+- **Profile and friends.** Pick a username and a ninja avatar, add friends, and see their
+  progress update live.
+- **In-site player.** Episodes with a video get a ▶ Play button that plays them right in the
+  tracker, with "Mark watched" and "Next" controls. See [Player embeds](#player-embeds).
+
+Your progress is saved in the browser (`localStorage`) first. Signing in only adds syncing on top.
+
+## Run it locally
+
+ES modules need to be served over HTTP (opening the file directly won't work):
+
+```
+python -m http.server 8080
+```
+
+Then open <http://localhost:8080/>.
+
+> The service worker caches the app. If a change to JS or CSS doesn't show up, bump `CACHE` in
+> `sw.js` or hard-reload with DevTools → Application → "Update on reload".
+
+## Tests
+
+The logic modules (watch order, stats, storage, sync merge, links, embeds) are unit-tested with
+Node's built-in test runner. Node 18 or newer, no dependencies:
+
+```
+npm test
+```
+
+## Deploy (GitHub Pages)
+
+The site is served straight from the repo, and every path is relative, so it works from a
+`/<repo>/` subfolder.
+
+1. Push to GitHub.
+2. **Settings → Pages → Build and deployment:** Source *Deploy from a branch*, branch `master`,
+   folder `/ (root)`.
+3. The site goes up at `https://<user>.github.io/<repo>/`.
+
+`404.html` redirects old `Home.html` / `Tracker.html` links to the right page, and `.nojekyll`
+stops Pages from processing the files.
+
+## Accounts, sync and friends (optional)
+
+With `assets/js/config.js` empty, the app is **fully local**: no login screen and no network
+calls. To turn on accounts:
+
+1. Follow [`docs/supabase-setup.md`](docs/supabase-setup.md). It covers creating the project,
+   auth providers, redirect URLs (localhost plus your Pages URL), and the `progress` table.
+2. Run [`docs/supabase-friends.sql`](docs/supabase-friends.sql) for friends and live updates.
+3. Put your project URL and **anon** key in `assets/js/config.js`.
+
+The anon key is meant to be public; row-level security protects the data. Never put the
+`service_role` key in this file.
+
+> **Forking?** `config.js` in this repo points at the original project's Supabase. Replace it
+> with your own project's values, or clear both to run local-only.
+
+## Player embeds
+
+`assets/js/data/embeds.js` maps every episode id (`naruto-<N>`, `shippuden-<N>`, `movie-<N>`) to
+its video:
+
+- an `https` embed URL, a pasted `<iframe>` snippet, or `{ src, aspect: '4:3' }` → a ▶ Play
+  button that opens a sandboxed player;
+- `null` → the source site has no video for that episode, so the row shows no Play button and
+  no outside link (it would 404). Progress tracking works as normal.
+
+An id that isn't in the map at all keeps its regular outside watch link.
+
+Episodes that share one combined video on the source site share the same URL, and the player
+labels them as a combined video. The credit line under the player comes from
+`assets/js/data/embed-credit.js` (set it to `null` to hide it).
+
+### Refreshing the list
+
+`scripts/import_embeds.py` rebuilds `embeds.js` from the episode pages. For each page it checks
+the page title and the video's title against the episode before accepting a link. Links added by
+hand are kept and labelled as such. It writes a summary to `embed-import-report.json`.
+
+- **On GitHub:** Actions → *Import verified episodes and movies* → *Run workflow*.
+- **Locally:** `python3 scripts/import_embeds.py` (needs Python 3.10+ and Node). Its own tests:
+  `python3 -m unittest discover -s scripts -p 'test_import_embeds.py'`.
+
+## Project layout
+
+```
+index.html, tracker.html      pages (home dashboard, full tracker)
+404.html, sw.js, manifest     Pages fallback, service worker, PWA manifest
+assets/css/app.css            all styles (tokens from DESIGN.md)
+assets/js/data/               episodes, arcs (single source of truth), ratings, avatars, embeds, credit
+assets/js/core/               store, catalog (watch order), stats, links, sync, friends, embeds
+assets/js/ui/                 theme, auth/profile, friends, player
+assets/js/pages/              per-page entry points
+assets/js/vendor/supabase.js  vendored supabase-js (loaded only when signed in)
+docs/                         Supabase setup + SQL
+scripts/                      embed importer and its tests
+tests/                        node --test suites
+DESIGN.md                     design system (colours, type, spacing)
+```
+
+### localStorage keys
+
+Existing users' progress lives under these keys. Don't rename them:
+`naruto-watched`, `naruto-theme`, `naruto-sidebar`, `naruto-revealed-arcs`, `naruto-auth-choice`.
+
+## License
+
+[MIT](LICENSE) © RoiDeri

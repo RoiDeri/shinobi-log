@@ -1,0 +1,262 @@
+{
+  "total": 731,
+  "available": 682,
+  "verified": 674,
+  "user_supplied": {
+    "shippuden-423": "https://drive.google.com/file/d/0B6atKrYtoLUec1Y4QU1FR3N6Vzg/preview?resourcekey=0-cnD5QemHqE-juW0fScZB4Q",
+    "shippuden-436": "https://drive.google.com/file/d/0B0WgbKhrtx6TYzM0bFVtQmxnNzg/preview?resourcekey=0-ymFHuaD7dWUGqHqKO3VXkA",
+    "shippuden-437": "https://drive.google.com/file/d/0B6atKrYtoLUeeldQbWkxM1ZwX0U/preview?resourcekey=0-bnZkF--4hUtYZBKvnh4mGg",
+    "shippuden-438": "https://drive.google.com/file/d/0B6atKrYtoLUec25INWNSUTdlTG8/preview?resourcekey=0-gJijrN6ieWsZJ8wd57T0Gg",
+    "shippuden-440": "https://drive.google.com/file/d/0B6atKrYtoLUeajhNa19xRmphS0k/preview?resourcekey=0-SOC7gL5PrZ9LxVFereNEWg",
+    "shippuden-443": "https://drive.google.com/file/d/0B6atKrYtoLUeT1FseDJTWllWNFE/preview?resourcekey=0-dYguqbKrIQjnYqIVUe6FqQ",
+    "shippuden-451": "https://drive.google.com/file/d/0ByaNz5XtSzn6b1U3TmtLQ0JVM0E/preview?resourcekey=0-cdT9WUfy_G79WZbPax1cJA",
+    "shippuden-456": "https://drive.google.com/file/d/0ByaNz5XtSzn6WmJBSmczYm50N3M/preview?resourcekey=0-hS2S973Hfj_0skYSWqRWNA"
+  },
+  "by_series": {
+    "naruto": {
+      "total": 220,
+      "available": 171,
+      "verified": 171
+    },
+    "shippuden": {
+      "total": 500,
+      "available": 500,
+      "verified": 492
+    },
+    "movie": {
+      "total": 11,
+      "available": 11,
+      "verified": 11
+    }
+  },
+  "unresolved": [
+    "naruto-171",
+    "naruto-172",
+    "naruto-173",
+    "naruto-174",
+    "naruto-175",
+    "naruto-176",
+    "naruto-177",
+    "naruto-178",
+    "naruto-179",
+    "naruto-180",
+    "naruto-181",
+    "naruto-182",
+    "naruto-183",
+    "naruto-184",
+    "naruto-185",
+    "naruto-186",
+    "naruto-187",
+    "naruto-188",
+    "naruto-189",
+    "naruto-190",
+    "naruto-191",
+    "naruto-192",
+    "naruto-193",
+    "naruto-194",
+    "naruto-195",
+    "naruto-196",
+    "naruto-197",
+    "naruto-198",
+    "naruto-199",
+    "naruto-200",
+    "naruto-201",
+    "naruto-202",
+    "naruto-203",
+    "naruto-204",
+    "naruto-205",
+    "naruto-206",
+    "naruto-207",
+    "naruto-208",
+    "naruto-209",
+    "naruto-210",
+    "naruto-211",
+    "naruto-212",
+    "naruto-213",
+    "naruto-214",
+    "naruto-215",
+    "naruto-216",
+    "naruto-217",
+    "naruto-218",
+    "naruto-219"
+  ],
+  "combined_verified_groups": [
+    [
+      "shippuden-6",
+      "shippuden-7"
+    ],
+    [
+      "shippuden-8",
+      "shippuden-9"
+    ],
+    [
+      "shippuden-22",
+      "shippuden-23"
+    ],
+    [
+      "shippuden-29",
+      "shippuden-30"
+    ],
+    [
+      "shippuden-36",
+      "shippuden-37"
+    ],
+    [
+      "shippuden-40",
+      "shippuden-41"
+    ],
+    [
+      "shippuden-51",
+      "shippuden-52"
+    ],
+    [
+      "shippuden-57",
+      "shippuden-58",
+      "shippuden-59"
+    ],
+    [
+      "shippuden-61",
+      "shippuden-62"
+    ],
+    [
+      "shippuden-64",
+      "shippuden-65"
+    ],
+    [
+      "shippuden-68",
+      "shippuden-69"
+    ],
+    [
+      "shippuden-73",
+      "shippuden-74"
+    ],
+    [
+      "shippuden-76",
+      "shippuden-77"
+    ],
+    [
+      "shippuden-78",
+      "shippuden-79"
+    ],
+    [
+      "shippuden-86",
+      "shippuden-87"
+    ],
+    [
+      "shippuden-96",
+      "shippuden-97"
+    ],
+    [
+      "shippuden-114",
+      "shippuden-115"
+    ],
+    [
+      "shippuden-116",
+      "shippuden-117",
+      "shippuden-118"
+    ],
+    [
+      "shippuden-119",
+      "shippuden-120"
+    ],
+    [
+      "shippuden-127",
+      "shippuden-128"
+    ],
+    [
+      "shippuden-129",
+      "shippuden-130"
+    ],
+    [
+      "shippuden-131",
+      "shippuden-132"
+    ],
+    [
+      "shippuden-135",
+      "shippuden-136",
+      "shippuden-137"
+    ],
+    [
+      "shippuden-141",
+      "shippuden-142"
+    ],
+    [
+      "shippuden-152",
+      "shippuden-153"
+    ],
+    [
+      "shippuden-154",
+      "shippuden-155",
+      "shippuden-156"
+    ],
+    [
+      "shippuden-157",
+      "shippuden-158",
+      "shippuden-159"
+    ],
+    [
+      "shippuden-165",
+      "shippuden-166"
+    ],
+    [
+      "shippuden-172",
+      "shippuden-173"
+    ],
+    [
+      "shippuden-174",
+      "shippuden-175"
+    ]
+  ],
+  "errors": {
+    "naruto-171": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-172": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-173": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-174": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-175": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-176": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-177": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-178": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-179": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-180": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-181": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-182": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-183": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-184": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-185": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-186": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-187": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-188": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-189": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-190": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-191": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-192": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-193": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-194": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-195": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-196": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-197": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-198": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-199": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-200": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-201": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-202": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-203": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-204": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-205": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-206": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-207": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-208": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-209": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-210": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-211": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-212": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-213": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-214": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-215": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-216": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-217": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-218": "Source index omits episode 171–219; alternate authorized source required",
+    "naruto-219": "Source index omits episode 171–219; alternate authorized source required"
+  },
+  "note": "Verified means source and video title metadata matched; user_supplied links are manually labeled by the repository owner and not independently title-verified. Actual in-site playback has not been independently verified."
+}
