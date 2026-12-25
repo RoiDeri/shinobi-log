@@ -100,8 +100,28 @@ export async function signInWithEmailProof(proof) {
   return c.auth.verifyOtp(proof);
 }
 
+// Set by the Windows app (desktop/preload.cjs).
+export const isDesktop = () => !!globalThis.shinobiDesktop;
+
+// The Windows app signs in through the normal browser, which sends a one-time code back to it.
+// That needs the PKCE flow, so a short-lived client does it and hands over the session.
+async function signInWithGoogleDesktop(c) {
+  const kept = {};
+  const storage = { getItem: k => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: k => { delete kept[k]; } };
+  const { createClient } = await loadSupabase();
+  const once = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { flowType: 'pkce', storage, storageKey: 'shinobi-pkce', autoRefreshToken: false, detectSessionInUrl: false } });
+  const { data, error } = await once.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: 'http://localhost:8080/', skipBrowserRedirect: true } });
+  if (error) return { error };
+  const code = await globalThis.shinobiDesktop.signIn(data.url);
+  const res = await once.auth.exchangeCodeForSession(code);
+  if (res.error) return { error: res.error };
+  const { access_token, refresh_token } = res.data.session;
+  return c.auth.setSession({ access_token, refresh_token });
+}
+
 export async function signInWithGoogle() {
   const c = await client();
+  if (isDesktop()) return signInWithGoogleDesktop(c);
   return c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: appBaseUrl() } });
 }
 export async function signInWithEmail(email) {
@@ -115,6 +135,24 @@ export async function signOut(scope = 'local') { const c = await client(); retur
 export async function signInWithPassword(email, password) {
   const c = await client();
   return c.auth.signInWithPassword({ email, password });
+}
+// Resolves with data.session if the account is ready, or without one if the email must be confirmed first.
+export async function signUp(email, password, username) {
+  const c = await client();
+  const res = await c.auth.signUp({ email, password, options: {
+    data: { username: cleanUsername(username), has_password: true }, ...(canReturnHere() ? { emailRedirectTo: appBaseUrl() } : {}),
+  } });
+  // For an address that already has an account, Supabase answers with a user that has no identities.
+  if (!res.error && !res.data.session && res.data.user?.identities?.length === 0) return { error: { code: 'user_already_exists' } };
+  return res;
+}
+// Deletes the signed-in account and everything stored with it (docs/supabase-delete-account.sql).
+export async function deleteAccount() {
+  const c = await client();
+  const { error } = await c.rpc('delete_my_account');
+  if (error) return { error };
+  await c.auth.signOut({ scope: 'local' }).catch(() => {}); // the account is gone; this only clears this device
+  return { error: null };
 }
 export async function setPassword(password) {
   const c = await client();

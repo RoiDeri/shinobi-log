@@ -1,0 +1,28 @@
+{
+  "name": "shinobi-log-desktop",
+  "productName": "Shinobi Log",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "author": "RoiDeri",
+  "description": "Shinobi Log for Windows",
+  "main": "main.cjs",
+  "scripts": {
+    "prepare-app": "node copy-app.mjs",
+    "start": "npm run prepare-app && electron .",
+    "dist": "npm run prepare-app && electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.roideri.shinobilog",
+    "productName": "Shinobi Log",
+    "files": ["main.cjs", "preload.cjs", "rules.cjs", "app/**"],
+    "directories": { "output": "dist" },
+    "electronLanguages": ["en-US"],
+    "win": { "icon": "app/assets/img/icon-512.png", "target": "nsis" },
+    "nsis": { "oneClick": true, "perMachine": false, "artifactName": "Shinobi-Log-Setup.${ext}", "shortcutName": "Shinobi Log" }
+  }
+}

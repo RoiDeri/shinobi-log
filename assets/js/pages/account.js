@@ -1,4 +1,4 @@
-import { syncEnabled, signInWithGoogle, signInWithEmail, signInWithPassword, signInWithEmailProof, parseEmailProof, canReturnHere, setPassword, hasPassword, signOut, getProfile, getPublicProfile, updateProfile } from '../core/sync.js';
+import { syncEnabled, signInWithGoogle, signInWithEmail, signInWithPassword, signUp, isDesktop, signInWithEmailProof, parseEmailProof, canReturnHere, setPassword, hasPassword, deleteAccount, signOut, getProfile, getPublicProfile, updateProfile } from '../core/sync.js';
 import { AUTH_RETURN_URLS } from '../config.js';
 import { authMessage, usernameProblem, MIN_PASSWORD } from '../core/account.js';
 import { saveWatched, loadWatched } from '../core/store.js';
@@ -30,18 +30,25 @@ let mode = 'password';
 function setMode(m) {
   mode = m;
   for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === m));
-  el('field-password').hidden = m !== 'password';
-  el('si-password').required = m === 'password';
-  el('si-submit').textContent = m === 'password' ? 'Sign in' : 'Email me a sign-in link';
+  const join = m === 'signup';
+  el('field-username').hidden = !join;
+  el('si-username').required = join;
+  el('field-password').hidden = m === 'link';
+  el('si-password').required = m !== 'link';
+  el('si-password').autocomplete = join ? 'new-password' : 'current-password';
+  el('si-password-hint').hidden = !join;
+  el('si-submit').textContent = join ? 'Create account' : m === 'password' ? 'Sign in' : 'Email me a sign-in link';
+  el('si-link').hidden = m !== 'password';
   say('si-msg', '');
 }
 for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => setMode(b.dataset.mode));
-setMode(website ? 'link' : 'password');
-el('si-google').hidden = el('si-or').hidden = !website;
-el('si-local').hidden = website;
+setMode(location.hash === '#join' ? 'signup' : 'password');
+const google = website || isDesktop();
+el('si-google').hidden = el('si-or').hidden = !google;
+el('si-local').hidden = google;
 el('si-website').href = `${AUTH_RETURN_URLS[0]}account.html`;
 
-el('si-google').addEventListener('click', (e) => run(e.currentTarget, 'si-msg', 'Opening Google…', signInWithGoogle));
+el('si-google').addEventListener('click', (e) => run(e.currentTarget, 'si-msg', isDesktop() ? 'Finish signing in in your browser, then come back here.' : 'Opening Google…', signInWithGoogle));
 
 let sentTo = '', timer = null;
 function startCooldown() {
@@ -55,8 +62,18 @@ el('si-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = el('si-email').value.trim();
   if (mode === 'password') { await run(el('si-submit'), 'si-msg', 'Signing in…', () => signInWithPassword(email, el('si-password').value)); return; } // SIGNED_IN then syncs and reloads
-  if (!await run(el('si-submit'), 'si-msg', 'Sending…', () => signInWithEmail(email))) return;
+  let kind = 'sign in';
+  if (mode === 'signup') {
+    const name = el('si-username').value, password = el('si-password').value;
+    const problem = usernameProblem(name) || (password.length < MIN_PASSWORD ? `Use a password with at least ${MIN_PASSWORD} characters.` : null);
+    if (problem) { say('si-msg', problem, true); return; }
+    let ready = false;
+    if (!await run(el('si-submit'), 'si-msg', 'Creating your account…', async () => { const r = await signUp(email, password, name); ready = !!r.data?.session; return r; })) return;
+    if (ready) return; // SIGNED_IN then syncs and reloads
+    kind = 'confirm your account';
+  } else if (!await run(el('si-submit'), 'si-msg', 'Sending…', () => signInWithEmail(email))) return;
   sentTo = email;
+  el('sent-kind').textContent = kind;
   el('sent-to').textContent = email;
   el('sent-how').textContent = website
     ? 'Open the link in it to sign in. If you open it on another device, that device gets signed in.'
@@ -128,6 +145,22 @@ async function leave(btn, scope) {
 el('out-here').addEventListener('click', (e) => leave(e.currentTarget, 'local'));
 el('out-all').addEventListener('click', (e) => leave(e.currentTarget, 'global'));
 
+function toggleDelete(on) {
+  el('del-form').hidden = !on; el('del-open').hidden = on;
+  el('del-name').value = ''; say('del-msg', '');
+  el(on ? 'del-name' : 'del-open').focus();
+}
+el('del-open').addEventListener('click', () => toggleDelete(true));
+el('del-cancel').addEventListener('click', () => toggleDelete(false));
+el('del-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (el('del-name').value.trim().toLowerCase() !== getProfile(session).username.toLowerCase()) { say('del-msg', 'That doesn’t match your username.', true); return; }
+  if (!await run(el('del-go'), 'del-msg', 'Deleting…', deleteAccount)) return;
+  try { sessionStorage.removeItem('shinobi-synced'); sessionStorage.setItem('shinobi-deleted', '1'); } catch {}
+  setChoice('skip');
+  location.reload();
+});
+
 async function openProfile() {
   const p = getProfile(session);
   savedAvatar = p.avatar;
@@ -151,6 +184,7 @@ else {
   initSession().then(s => {
     const failed = takeLinkError();
     if (failed) say('si-msg', failed, true);
+    try { if (!s && sessionStorage.getItem('shinobi-deleted')) { sessionStorage.removeItem('shinobi-deleted'); say('si-msg', 'Your account was deleted.'); } } catch {}
     session = s;
     if (s) openProfile();
   });

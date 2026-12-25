@@ -5,6 +5,8 @@ import { countSeries, hoursWatched, pacePerWeek, projectedFinishDate } from '../
 import { initTheme, wireThemeToggle } from '../ui/theme.js';
 import { pushWatched, syncEnabled } from '../core/sync.js';
 import { initSession, getChoice, setChoice } from '../ui/session.js';
+import { initFriendActivity } from '../ui/friend_activity.js';
+import { initInstall } from '../ui/install.js';
 import { hasEmbed } from '../core/embeds.js';
 import { continueEpisode, watchHref } from '../core/watch.js';
 
@@ -182,8 +184,10 @@ computeStats();
 initSession().then(s => {
   // Signed out and never asked: offer an account once, without getting in the way.
   document.getElementById('invite').hidden = !!s || !!getChoice() || !syncEnabled();
+  if (s) return initFriendActivity(ORDER);
 }).catch(err => console.warn('[account]', err));
 
+initInstall();
 document.getElementById('invite-no').addEventListener('click', () => { setChoice('skip'); document.getElementById('invite').hidden = true; });
 
 // Refresh when the tab regains focus or another tab updates progress

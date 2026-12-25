@@ -29,6 +29,12 @@ export function sortFriends(rows) {
     || String(a.username).localeCompare(String(b.username)));
 }
 
+// Accepted friends who have watched something, most recent first.
+export function recentFriends(rows, max = 4) {
+  return rows.filter(r => r.relation === 'friend' && r.last_ep && r.last_at)
+    .sort((a, b) => Date.parse(b.last_at) - Date.parse(a.last_at)).slice(0, max);
+}
+
 const SERIES_KEYS = ['naruto', 'shippuden', 'movies'];
 // Where someone is up to: the first unseen episode after the last one they watched (skipped ones don't count).
 function nextAfterFurthest(watched, order) {

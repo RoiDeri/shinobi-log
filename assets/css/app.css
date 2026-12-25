@@ -478,6 +478,9 @@
   .a-card h1:focus { outline: none; }
   .a-card h1 + p { margin-top: var(--space-2); color: var(--ink-muted); overflow-wrap: anywhere; }
   .a-card form .w-btn { margin-top: var(--space-4); }
+  .a-small { margin-top: 6px; font-size: 0.8125rem; color: var(--ink-muted); }
+  .a-card #si-link { display: block; margin: var(--space-2) auto 0; }
+  footer a { margin-left: var(--space-3); }
   .a-google { background: var(--surface-1); }
   .a-or { margin: var(--space-4) 0; text-align: center; font-size: 0.875rem; color: var(--ink-subtle); }
   .a-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-md); background: var(--surface-3); }
@@ -543,6 +546,17 @@
   .f-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-bottom: var(--space-4); }
   .f-facts dt { font-size: 0.875rem; color: var(--ink-muted); }
   .f-facts dd { font-weight: 600; overflow-wrap: anywhere; }
+
+  /* ===================== Home: friends + get the app ===================== */
+  .fh-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+  .fh-head a, .f-next a { color: var(--accent-ink); font-weight: 600; }
+  .f-next { display: flex; flex-direction: column; max-width: 45%; font-size: 0.875rem; text-align: right; }
+  .f-next span { color: var(--ink-muted); }
+  .get-app { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-6); }
+  .get-app h2 { font-size: 1.125rem; font-weight: 700; }
+  .get-app p { color: var(--ink-muted); }
+  .ga-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  @media (max-width: 640px) { .f-next { width: 100%; max-width: none; padding-left: 60px; text-align: left; } }
 
   /* ===================== Privacy policy ===================== */
   footer a, .prose a { color: var(--accent-ink); font-weight: 600; }

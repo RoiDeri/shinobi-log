@@ -13,3 +13,7 @@ Thumbs.db
 
 # Python cache
 __pycache__/
+
+# Windows app build
+desktop/app/
+desktop/dist/

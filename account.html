@@ -45,7 +45,7 @@
 <main class="wrapper" id="main">
   <section class="a-signin" id="view-signin">
     <div class="a-pitch">
-      <h1>Sign in to Shinobi Log</h1>
+      <h1>Your Shinobi Log account</h1>
       <p>An account is free and optional. The app works without one.</p>
       <ul>
         <li>Your progress follows you to every device</li>
@@ -62,22 +62,25 @@
       <p class="a-or" id="si-or" hidden>or use your email</p>
       <form id="si-form">
         <div class="a-modes" role="group" aria-label="How to sign in">
-          <button type="button" data-mode="link">Email link</button>
-          <button type="button" data-mode="password">Password</button>
+          <button type="button" data-mode="password">Sign in</button>
+          <button type="button" data-mode="signup">Create account</button>
         </div>
+        <label class="field" id="field-username" hidden>Username<input id="si-username" maxlength="24" autocomplete="nickname" spellcheck="false"></label>
         <label class="field">Email<input type="email" id="si-email" autocomplete="username" spellcheck="false" required></label>
         <label class="field" id="field-password">Password<input type="password" id="si-password" autocomplete="current-password"></label>
+        <p class="a-small" id="si-password-hint" hidden>At least 8 characters. Keep it safe: it can't be reset by email yet.</p>
         <button type="submit" class="w-btn primary" id="si-submit">Sign in</button>
         <p class="msg" id="si-msg" role="status" hidden></p>
+        <button type="button" class="link-btn" id="si-link" data-mode="link">Email me a sign-in link instead</button>
       </form>
-      <p class="a-hint" id="si-local" hidden>New here, or no password yet? <a id="si-website" target="_blank" rel="noopener">Sign in on the website</a>, set a password there, then use it here.</p>
+      <p class="a-hint" id="si-local" hidden>Joined with Google? <a id="si-website" target="_blank" rel="noopener">Sign in on the website</a>, set a password there, then use it here.</p>
     </div>
   </section>
 
   <section class="a-narrow" id="view-sent" hidden>
     <div class="panel a-card">
       <h1 id="sent-title" tabindex="-1">Check your email</h1>
-      <p>We sent a sign-in link to <b id="sent-to"></b>. <span id="sent-how"></span></p>
+      <p>We sent a link to <span id="sent-kind">sign in</span> to <b id="sent-to"></b>. <span id="sent-how"></span></p>
       <form id="sent-form">
         <label class="field">Paste the link here<input type="text" id="sent-link" autocomplete="off" spellcheck="false" required></label>
         <button type="submit" class="w-btn primary" id="sent-submit">Sign in with this link</button>
@@ -101,7 +104,7 @@
       <div class="a-side">
         <form class="panel" id="pw-form">
           <h2 id="pw-title">Set a password</h2>
-          <p>Use it with your email to sign in to the downloaded app, where Google isn't available.</p>
+          <p>Use it with your email to sign in anywhere, including copies where Google isn't available.</p>
           <input type="text" id="pw-user" autocomplete="username" hidden>
           <label class="field">New password<input type="password" id="pw-new" autocomplete="new-password" minlength="8" required></label>
           <button type="submit" class="w-btn" id="pw-save">Set password</button>
@@ -112,6 +115,16 @@
           <label class="check"><input type="checkbox" id="out-clear"><span>Also clear my progress from this device. It stays in your account.</span></label>
           <div class="a-row"><button type="button" class="w-btn" id="out-here">Sign out</button><button type="button" class="link-btn" id="out-all">Sign out on all devices</button></div>
           <p class="msg" id="out-msg" role="status" hidden></p>
+        </section>
+        <section class="panel">
+          <h2>Delete account</h2>
+          <p>Permanently deletes your account, synced progress and friends. The watched list on this device stays.</p>
+          <button type="button" class="w-btn" id="del-open">Delete account</button>
+          <form id="del-form" hidden>
+            <label class="field">Type your username to confirm<input id="del-name" autocomplete="off" spellcheck="false" required></label>
+            <div class="a-row"><button type="submit" class="w-btn danger" id="del-go">Delete for good</button><button type="button" class="link-btn" id="del-cancel">Cancel</button></div>
+          </form>
+          <p class="msg" id="del-msg" role="status" hidden></p>
         </section>
       </div>
     </div>

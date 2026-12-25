@@ -50,7 +50,7 @@
 
   <section class="invite" id="invite" hidden>
     <p><b>Keep your progress safe.</b> A free account syncs your devices and lets you add friends.</p>
-    <div><a class="btn-ghost" href="account.html">Sign in or join</a><button type="button" class="link-btn" id="invite-no">Not now</button></div>
+    <div><a class="btn-ghost" href="account.html#join">Create account</a><button type="button" class="link-btn" id="invite-no">Not now</button></div>
   </section>
 
   <section class="continue-card" id="continue-card">
@@ -79,6 +79,11 @@
       </svg>
       <div class="cc-figures"><span class="cc-pct" id="cc-pct">0%</span><span class="cc-count" id="cc-count">0 / 0</span></div>
     </div>
+  </section>
+
+  <section id="friends-home" hidden>
+    <div class="fh-head"><h2 class="section-title">Friends</h2><a href="friends.html">See everyone</a></div>
+    <ul class="f-list" id="friends-home-list"></ul>
   </section>
 
   <h2 class="section-title">By series</h2>
@@ -123,7 +128,14 @@
     </div>
   </section>
 
-  <footer>Your progress is saved in this browser. <a href="privacy.html">Privacy policy</a></footer>
+  <section class="panel get-app" id="get-app" hidden>
+    <div><h2>Use it as an app</h2><p>Shinobi Log can open in its own window, with its own icon.</p>
+      <p id="get-ios" hidden>On iPhone or iPad, open the Share menu and choose <b>Add to Home Screen</b>.</p></div>
+    <div class="ga-actions"><a class="btn-ghost" id="get-windows" href="https://github.com/RoiDeri/shinobi-log/releases/latest/download/Shinobi-Log-Setup.exe" hidden>Download for Windows</a>
+      <button type="button" class="btn-ghost" id="get-install" hidden>Install from the browser</button></div>
+  </section>
+
+  <footer>Your progress is saved on this device. <a href="privacy.html">Privacy policy</a></footer>
 </main>
 
 <script src="assets/dist/home.js" onerror="document.getElementById('load-error').hidden=false"></script>

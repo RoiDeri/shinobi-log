@@ -73,7 +73,14 @@ hour. For anyone else to get sign-in links, add a provider under **Authenticatio
 Settings** ([guide](https://supabase.com/docs/guides/auth/auth-smtp)). Google and password sign-in don't
 need it.
 
-## 6. Friends + live sync (run once, after step 4)
+### Letting people create accounts with a password
+While **Authentication → Sign In / Providers → Confirm email** is on, new email accounts must open an emailed
+link first, so sign-up needs the mail server above. Turning it off lets people in straight away, but nobody
+checks that the email address is really theirs.
+
+## 6. Friends, live sync and account deletion (run once, after step 4)
+Run [`supabase-delete-account.sql`](supabase-delete-account.sql) once to switch on **Delete account**.
+
 **SQL Editor → New query →** paste the whole of [`supabase-friends.sql`](supabase-friends.sql) and run it.
 It is idempotent (safe to run again). It adds:
 

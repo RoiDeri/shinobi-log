@@ -25,7 +25,7 @@ server of its own. Download it and open `index.html`. It runs fully in your brow
 - **Installable and offline (PWA).** Add it to your home screen; it works without a connection.
 - **Optional account** (Google, an emailed link, or a password) to sync progress live across devices.
 - **Profile and friends.** Pick a username and an animal ninja (original art), add friends, and see their
-  progress update live.
+  progress update live. Home shows what they watched lately and the next episode for you both.
 - **Watch page.** Every episode with a video plays in the app, with the arc's episode list beside it,
   previous/next, "Mark watched & next", a wide player and an option to skip filler. Shortcuts: `N` next,
   `P` previous, `W` watched, `T` wide player. See [Player embeds](#player-embeds).
@@ -35,16 +35,21 @@ Your progress is saved in the browser (`localStorage`) first. Signing in only ad
 
 ## Install
 
+### Windows app
+**[Download Shinobi-Log-Setup.exe](https://github.com/RoiDeri/shinobi-log/releases/latest/download/Shinobi-Log-Setup.exe)**
+and run it. Shinobi Log opens in its own window, with a desktop and Start menu shortcut. It isn't code-signed,
+so Windows may say it's from an unknown publisher: choose **More info → Run anyway**. New versions are
+installed by downloading it again. To build it yourself: `cd desktop && npm install && npm run dist`.
+
+### Any browser
+
 **[Download the ZIP](https://github.com/RoiDeri/shinobi-log/archive/refs/heads/master.zip)**, extract
 it, and double-click `index.html`. That's all: no server, no setup, nothing to edit.
 
 - Extract the whole ZIP first. Opening `index.html` from inside the ZIP window won't work.
 - Progress is saved in the browser you open it with.
-- Signing in is optional. In a downloaded copy, enter your email, then copy the link from the email
-  you get and paste it into the app. (Google sign-in can only return to a website, so it's offered
-  on the hosted version only.)
-- The easiest way to sign in to a downloaded copy: sign in once on the website, set a password on the
-  Account page, then use your email and that password here.
+- Signing in is optional. Create an account with an email and password on the Account page. Google sign-in
+  works on the website and in the Windows app; to use such an account here, set a password on its Account page.
 - Videos, sign-in and web fonts need an internet connection. Tracking doesn't.
 
 Prefer not to download? Use <https://roideri.github.io/shinobi-log/>, which your browser can also
