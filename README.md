@@ -4,11 +4,48 @@ A watch tracker for **Naruto**, **Naruto Shippuden** and the **movies**, all in 
 chronological order. Tick off episodes as you go, see what's next, and, if you like, watch
 alongside your friends.
 
-It's a static site: plain HTML, CSS and JavaScript. No framework, nothing to set up, no
-server of its own. Download it and open `index.html`. It runs fully in your browser, and cloud sync is optional.
-
 > Unofficial fan project. Not affiliated with Masashi Kishimoto, Shueisha, Studio Pierrot or
 > any streaming service. No video is hosted here.
+
+## Install
+
+### Windows (recommended)
+
+1. **[Download Shinobi Log](https://github.com/RoiDeri/shinobi-log/releases/latest/download/Shinobi-Log-Setup.exe)** (113 MB).
+   If your browser warns that the file isn't commonly downloaded, choose **Keep**.
+2. Open the downloaded file. If a blue "Windows protected your PC" window appears, choose **More info**, then
+   **Run anyway**. It appears because the app isn't signed with a paid certificate.
+3. That's it. Shinobi Log opens by itself and adds a desktop shortcut. It updates itself from then on.
+
+To remove it, go to **Windows Settings → Apps → Installed apps → Shinobi Log → Uninstall**.
+
+### Phone, Mac or anything else
+
+Open **<https://roideri.github.io/shinobi-log/>**. Nothing to download.
+
+- **iPhone or iPad:** open the Share menu and choose **Add to Home Screen**.
+- **Android:** open the browser menu and choose **Install app** or **Add to Home screen**.
+
+### Add your friends (optional)
+
+1. Choose **Sign in** at the top right, then **Create account** or **Continue with Google**.
+2. Open **Friends** and add someone by username, or choose **Copy invite link** and send it to them.
+
+### If something doesn't work
+
+- **Videos keep loading and never start:** the network is probably blocking them, which is common at work or
+  school. Try another connection, such as a phone hotspot. (Most videos stream over port 183.)
+- **Ads in the video player:** the Windows app removes them. In a browser, use an ad blocker.
+- **Forgot your password:** it can't be reset by email yet, so keep it somewhere safe.
+
+<details>
+<summary>Use it from a ZIP, without installing</summary>
+
+[Download the ZIP](https://github.com/RoiDeri/shinobi-log/archive/refs/heads/master.zip), extract all of it, and
+double-click `index.html`. Progress is saved in the browser you open it with. Google sign-in doesn't work in this
+version: use an email and password, or set a password on the website's Account page first.
+
+</details>
 
 ## Features
 
@@ -33,34 +70,9 @@ server of its own. Download it and open `index.html`. It runs fully in your brow
 
 Your progress is saved in the browser (`localStorage`) first. Signing in only adds syncing on top.
 
-## Install
-
-### Windows app
-**[Download Shinobi-Log-Setup.exe](https://github.com/RoiDeri/shinobi-log/releases/latest/download/Shinobi-Log-Setup.exe)**
-and run it. Shinobi Log opens in its own window, with a desktop and Start menu shortcut. It blocks the video
-players' ads and trackers (in a browser, use an ad blocker for that). It isn't code-signed,
-so Windows may say it's from an unknown publisher: choose **More info → Run anyway**. It updates
-itself: new versions download in the background and install when you close it. To build it yourself: `cd desktop && npm install && npm run dist`.
-To release a version, raise `version` in `desktop/package.json`, build, and attach the setup file, its
-`.blockmap` and `latest.yml` from `desktop/dist` to a new GitHub release.
-
-### Any browser
-
-**[Download the ZIP](https://github.com/RoiDeri/shinobi-log/archive/refs/heads/master.zip)**, extract
-it, and double-click `index.html`. That's all: no server, no setup, nothing to edit.
-
-- Extract the whole ZIP first. Opening `index.html` from inside the ZIP window won't work.
-- Progress is saved in the browser you open it with.
-- Signing in is optional. Create an account with an email and password on the Account page. Google sign-in
-  works on the website and in the Windows app; to use such an account here, set a password on its Account page.
-- mp4upload videos stream over port 183. If they never start, the network or security software may be blocking
-  that port: try another connection.
-- Videos, sign-in and web fonts need an internet connection. Tracking doesn't.
-
-Prefer not to download? Use <https://roideri.github.io/shinobi-log/>, which your browser can also
-install as an app.
-
 ## Changing the code
+
+It's a static site: plain HTML, CSS and JavaScript, with no framework and no server of its own.
 
 The pages load the ready-made files in `assets/dist/`, which are built from `assets/js/`. After
 editing anything in `assets/js/`, rebuild and commit both (needs Node 18.17 or newer):
@@ -72,6 +84,12 @@ npm run build
 
 > On the hosted version a service worker caches the app. Bump `CACHE` in `sw.js` when you publish
 > a change.
+
+### The Windows app
+
+`desktop/` wraps the same pages in Electron. Build it with `cd desktop && npm install && npm run dist`. To release
+a version, raise `version` in `desktop/package.json`, build, and attach the setup file, its `.blockmap` and
+`latest.yml` from `desktop/dist` to a new GitHub release. Installed copies then update themselves.
 
 ## Tests
 
