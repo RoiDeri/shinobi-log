@@ -1,7 +1,7 @@
 // Paths are relative to this file, so the app works at a domain root or in a subfolder (GitHub Pages).
-const CACHE = 'shinobi-v20';
+const CACHE = 'shinobi-v21';
 const ASSETS = [
-  './', './index.html', './tracker.html', './watch.html', './account.html', './friends.html', './assets/css/app.css',
+  './', './index.html', './tracker.html', './watch.html', './account.html', './friends.html', './privacy.html', './assets/css/app.css',
   './assets/dist/home.js', './assets/dist/tracker.js', './assets/dist/watch.js', './assets/dist/account.js', './assets/dist/friends.js',
   './assets/img/icon-512.png', './assets/img/icon-maskable-512.png', './assets/img/icon.svg', './manifest.webmanifest',
 ];

@@ -16,7 +16,7 @@ function frameSrc(page) {
 }
 
 test('only the Watch page may load frames, from exact https origins', () => {
-  for (const page of ['index.html', 'tracker.html', 'account.html', 'friends.html']) assert.deepEqual(frameSrc(page), ["'none'"], page);
+  for (const page of ['index.html', 'tracker.html', 'account.html', 'friends.html', 'privacy.html']) assert.deepEqual(frameSrc(page), ["'none'"], page);
   for (const o of frameSrc('watch.html')) assert.match(o, /^https:\/\/[a-z0-9.-]+$/, `exact https origin: ${o}`);
 });
 
