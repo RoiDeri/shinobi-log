@@ -3,14 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- The in-site player may only load (and navigate to) these video hosts: an ad inside the player
-     can't load another site in its place. Keep in sync with the hosts in assets/js/data/embeds.js
-     (tests/csp.test.js checks this). Only frames are restricted. -->
-<meta http-equiv="Content-Security-Policy" content="frame-src https://www.mp4upload.com https://mp4upload.com https://drive.google.com https://docs.google.com">
+<meta http-equiv="Content-Security-Policy" content="frame-src 'none'">
 <title>Watch Tracker · Shinobi Log</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem('naruto-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 <link rel="stylesheet" href="assets/css/app.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbf6f0">
@@ -45,18 +43,16 @@
 <nav class="topnav">
   <div class="topnav-inner">
     <a href="index.html" class="brand">
-      <div class="brand-mark">忍</div>
-      <div>
-        <div class="brand-name">Shinobi Log</div>
-        <div class="brand-sub">Watch Tracker</div>
-      </div>
+      <div class="brand-mark" aria-hidden="true">忍</div>
+      <div class="brand-name">Shinobi Log</div>
     </a>
     <div class="nav-links">
-      <a href="index.html" class="nav-link">Home</a>
-      <a href="tracker.html" class="nav-link active">Tracker</a>
+      <a href="index.html" class="nav-link"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9.5 20v-6h5v6"/></svg>Home</a>
+      <a href="tracker.html" class="nav-link active" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>Tracker</a>
+      <a href="watch.html" class="nav-link"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Watch</a>
     </div>
     <div class="nav-spacer"></div>
-    <button class="nav-pill" id="sidebar-toggle"><span class="dot"></span>Stats</button>
+    <button class="nav-pill" id="sidebar-toggle">Stats</button>
     <button class="nav-pill" id="auth-btn" type="button" hidden>Sign in</button>
     <button class="dark-toggle" id="dark-toggle" aria-label="Toggle theme">
       <svg class="dt-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
@@ -74,25 +70,25 @@
   </div>
   <div class="sidebar-body">
     <div class="sb-section">
-      <div class="sb-section-title">Series Progress</div>
+      <div class="sb-section-title">By series</div>
       <div class="sb-series-row">
         <span class="sb-series-label">Naruto</span>
-        <div class="sb-bar-track"><div class="sb-bar-fill sb-bar-naruto" id="sb-bar-n" style="width:0%"></div></div>
+        <div class="bar"><div class="fill-main" id="sb-bar-n" style="width:0%"></div></div>
         <span class="sb-series-pct" id="sb-pct-n">0%</span>
       </div>
       <div class="sb-series-row">
         <span class="sb-series-label">Shippuden</span>
-        <div class="sb-bar-track"><div class="sb-bar-fill sb-bar-shippuden" id="sb-bar-s" style="width:0%"></div></div>
+        <div class="bar"><div class="fill-main" id="sb-bar-s" style="width:0%"></div></div>
         <span class="sb-series-pct" id="sb-pct-s">0%</span>
       </div>
       <div class="sb-series-row">
         <span class="sb-series-label">Movies</span>
-        <div class="sb-bar-track"><div class="sb-bar-fill sb-bar-movies" id="sb-bar-m" style="width:0%"></div></div>
+        <div class="bar"><div class="fill-main" id="sb-bar-m" style="width:0%"></div></div>
         <span class="sb-series-pct" id="sb-pct-m">0%</span>
       </div>
     </div>
     <div class="sb-section">
-      <div class="sb-section-title">Progress Over Time</div>
+      <div class="sb-section-title">Progress over time</div>
       <div id="chart-wrap"></div>
     </div>
   </div>
@@ -100,64 +96,42 @@
 
 <main class="wrapper" id="main">
 
-<header>
-  <div class="hero-bg" aria-hidden="true"></div>
-  <div class="hero-fade" aria-hidden="true"></div>
-  <div class="header-eyebrow">Your Friend Group’s Shinobi Log</div>
-  <h1><span>NARUTO</span><br>Watch Tracker</h1>
-  <div class="header-sub">Original Series · Shippuden · Movies — <b>every episode, every arc</b></div>
+<header class="page-head">
+  <h1>Episode tracker</h1>
+  <p>Tick off what you've watched. Arc names stay hidden until you choose to see them.</p>
 </header>
 
-<!-- Stats Bar -->
-<div class="stats-bar">
-  <div class="stat">
-    <div class="stat-value orange" id="stat-watched">0</div>
-    <div class="stat-label">Watched</div>
+<section class="panel" aria-label="Overall progress">
+  <div class="stats-bar">
+    <div><div class="stat-value" id="stat-watched">0</div><div class="stat-label">Watched</div></div>
+    <div><div class="stat-value" id="stat-remaining">0</div><div class="stat-label">Remaining</div></div>
+    <div><div class="stat-value" id="stat-canon">0</div><div class="stat-label">Canon watched</div></div>
+    <div><div class="stat-value" id="stat-pct">0%</div><div class="stat-label">Complete</div></div>
   </div>
-  <div class="stat">
-    <div class="stat-value muted" id="stat-remaining">0</div>
-    <div class="stat-label">Remaining</div>
-  </div>
-  <div class="stat">
-    <div class="stat-value gold" id="stat-canon">0</div>
-    <div class="stat-label">Canon Watched</div>
-  </div>
-  <div class="stat">
-    <div class="stat-value green" id="stat-pct">0%</div>
-    <div class="stat-label">Complete</div>
-  </div>
-</div>
+  <div class="bar"><div class="fill-main" id="prog-canon" style="width:0%"></div><div class="fill-filler" id="prog-filler" style="width:0%"></div></div>
+  <div class="progress-label" id="prog-label">0 / 0 episodes</div>
+</section>
 
-<div class="progress-wrap">
-  <div class="progress-label">
-    <span>Overall Progress</span>
-    <span id="prog-label">0 / 0 episodes</span>
-  </div>
-  <div class="progress-track">
-    <div class="progress-fill-canon" id="prog-canon" style="width:0%"></div>
-    <div class="progress-fill-filler" id="prog-filler" style="width:0%"></div>
-  </div>
-</div>
-
-<!-- Controls -->
 <div class="controls">
-  <span class="controls-label">Filter:</span>
-  <button class="filter-btn active" data-filter="all">All</button>
-  <button class="filter-btn" data-filter="canon">Canon Only</button>
-  <button class="filter-btn" data-filter="filler">Filler Only</button>
-  <button class="filter-btn" data-filter="unwatched">Unwatched</button>
+  <input class="search" id="search" type="search" placeholder="Find by title or number" aria-label="Find an episode by title or number" autocomplete="off" spellcheck="false">
+  <button class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+  <button class="filter-btn" data-filter="canon" aria-pressed="false">No filler</button>
+  <button class="filter-btn" data-filter="filler" aria-pressed="false">Filler only</button>
+  <button class="filter-btn" data-filter="unwatched" aria-pressed="false">Unwatched</button>
   <div class="controls-sep"></div>
-  <button class="filter-btn" id="reset-btn" style="border-color:#d84040;color:#d84040;">Reset All</button>
-  <button class="filter-btn" id="collapse-btn">Expand All</button>
+  <button class="filter-btn" id="collapse-btn">Expand all</button>
+  <button class="filter-btn" id="reset-btn">Reset all</button>
 </div>
 
 <div class="nofiller-banner" id="nofiller-banner" hidden></div>
 
+<p class="no-match" id="no-match" role="status" hidden>No episodes match. Try another title, number or filter.</p>
+
 <!-- ==================== NARUTO ORIGINAL ==================== -->
 <div class="series-section" id="series-naruto">
   <div class="series-header">
-    <div class="series-title orange">Naruto</div>
-    <div class="series-count">Original Series · 220 Episodes</div>
+    <h2 class="series-title">Naruto</h2>
+    <div class="series-count">Original series, 220 episodes</div>
     <div class="series-progress" id="prog-naruto">0 / 220</div>
   </div>
   <div class="arc-list" data-series="naruto"></div>
@@ -166,8 +140,8 @@
 <!-- ==================== NARUTO SHIPPUDEN ==================== -->
 <div class="series-section" id="series-shippuden">
   <div class="series-header">
-    <div class="series-title blue">Naruto Shippuden</div>
-    <div class="series-count">Part II · 500 Episodes</div>
+    <h2 class="series-title">Naruto Shippuden</h2>
+    <div class="series-count">Part II, 500 episodes</div>
     <div class="series-progress" id="prog-shippuden">0 / 500</div>
   </div>
   <div class="arc-list" data-series="shippuden"></div>
@@ -176,16 +150,14 @@
 <!-- ==================== MOVIES ==================== -->
 <div class="series-section" id="series-movies">
   <div class="series-header">
-    <div class="series-title gold">Movies</div>
-    <div class="series-count">All Films · Chronological Watch Order</div>
+    <h2 class="series-title">Movies</h2>
+    <div class="series-count">All films, in watch order</div>
     <div class="series-progress" id="prog-movies">0 / 11</div>
   </div>
   <div class="arc-list" data-series="movies"></div>
 </div>
 
-<footer>
-  Built with <span class="heart">♥</span> for fellow shinobi — progress saved locally in your browser
-</footer>
+<footer>Your progress is saved in this browser.</footer>
 </main><!-- end wrapper -->
 
 <script src="assets/dist/tracker.js" onerror="document.getElementById('load-error').hidden=false"></script>

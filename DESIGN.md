@@ -131,18 +131,19 @@ Cards/panels use `--r-lg` (14) **max**. Buttons/inputs `--r-md` (10). Chips/badg
 No drop shadows on cards. No glows. No atmospheric radial gradients.
 
 ## 6. Components (token recipes)
-- **Nav** — sticky, `--surface-1` at 80% + blur, 1px `--hairline` bottom. Brand = Cinzel wordmark + 忍 mark (flat `--accent`, no gradient).
-- **Button / primary** — fill `--accent`, label `--on-accent` (`button` type), radius `--r-md`, padding 10×16, **lip** (bottom ledge `--accent-lip`); hover → `--accent-hover`. One per view.
+- **Nav** — sticky, `--canvas`, 1px `--hairline` bottom. Current page: `--accent-soft` fill + `--accent-ink`. At ≤640 the page links become a bottom tab bar with icons.
+- **Button / primary** — fill `--accent`, bold `--on-accent` label, radius `--r-md`, **lip** (`--accent-lip`). One per view.
 - **Button / secondary** — `--surface-2`, 1px `--hairline-strong`, text `--ink`, radius `--r-md`.
-- **Button / ghost** — transparent, text `--ink-muted`, hover bg `--surface-2`.
-- **Filter pill** — `--pill`, inactive `--surface-2`/`--ink-subtle`, active `--accent` tint bg + `--accent-ink`/`--accent-ink-dark` text.
-- **Card / panel** — level 1; title `h3`/`title`; no shadow.
-- **Badge (category)** — `--r-sm`, `cat-*-bg` fill + `cat-*-fg` text, `caption` type.
-- **Rating badge** — mono number, star in `--accent`; links to IMDb.
-- **Episode row** — flat; left check (circle → fills `--accent` with check when watched), mono `--num` episode number, title in `body`, category badge, hairline divider between rows; watched row dims to `--ink-muted`.
-- **Progress ring / bar** — track `--hairline`, fill `--accent`; percentage in `--num`.
+- **Filter button** — transparent; active is `--accent-soft` + `--accent-ink`.
+- **Panel** — level 1. Lists (arcs, episodes, stats) are one panel split by hairlines, not a stack of cards.
+- **Category** (`.w-type`) — plain text with a coloured dot, so the label always has full contrast.
+- **Episode row** — check, mono number, title, category, rating, Watch button. Watched titles drop to `--ink-subtle`.
+- **Bar** (`.bar`) — track `--surface-3`, fill `--accent`, filler segment `--cat-filler-fg`.
+- **Spiral** (Home only) — progress through the current series, filling from the centre. The one decorative element.
+- **Watch page** — black stage that keeps the video's shape, details below, episode list beside it (below at ≤1024).
 - **Input** — `--surface-1`, 1px `--hairline-strong`, radius `--r-md`, focus ring.
-- **Overlay (login)** — scrim `rgba(0,0,0,.6)` + blur, card = level-2 panel, float shadow.
+- **Overlay (login)** — scrim `rgba(0,0,0,.6)` + blur, level-1 panel.
+- Labels are sentence case; no uppercase, letter-spaced eyebrows.
 
 ## 7. Accessibility (binding)
 - Body/meta text meets **WCAG AA** (≥4.5:1); large/bold ≥3:1. `--ink-subtle` is the lightest allowed for text.

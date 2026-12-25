@@ -1,14 +1,13 @@
 import { ARCS } from '../data/arcs.js';
 import { allEpisodes, watchOrder, seriesEpisodes } from '../core/catalog.js';
-import { loadWatched, saveWatched } from '../core/store.js';
+import { loadWatched, saveWatched, getSkipFiller, loadRevealed } from '../core/store.js';
 import { countSeries, hoursWatched, pacePerWeek, projectedFinishDate } from '../core/stats.js';
 import { initTheme, wireThemeToggle } from '../ui/theme.js';
 import { pushWatched } from '../core/sync.js';
 import { initAuthUI } from '../ui/auth.js';
 import { initFriends } from '../ui/friends.js';
 import { hasEmbed } from '../core/embeds.js';
-import { openPlayer } from '../ui/player.js';
-import { siteUrl } from '../core/links.js';
+import { continueEpisode, watchHref } from '../core/watch.js';
 
 const ARC_NAME = Object.fromEntries(ARCS.map(a => [a.id, a.name])); // replaces the old arcNameForId map
 const ALL = allEpisodes();
@@ -48,13 +47,12 @@ function computeStats() {
   const seriesUpdate = (prefix, stat, has2nd = true) => {
     const pct = stat.total ? Math.round((stat.done / stat.total) * 100) : 0;
     document.getElementById(`bar-${prefix}`).style.width = pct + '%';
-    setRing(document.getElementById(`ring-${prefix}`), pct);
     document.getElementById(`ring-${prefix}-pct`).textContent = pct + '%';
     document.getElementById(`stat-${prefix}-watched`).textContent = `${stat.done} / ${stat.total}`;
     const st = document.getElementById(`status-${prefix}`);
     if (pct === 100) { st.textContent = 'Complete'; st.className = 'sc-status complete'; }
-    else if (pct > 0) { st.textContent = 'In Progress'; st.className = 'sc-status in-progress'; }
-    else { st.textContent = 'Not Started'; st.className = 'sc-status not-started'; }
+    else if (pct > 0) { st.textContent = 'In progress'; st.className = 'sc-status in-progress'; }
+    else { st.textContent = 'Not started'; st.className = 'sc-status not-started'; }
     if (has2nd) {
       const canonEl = document.getElementById(`stat-${prefix}-canon`);
       if (canonEl) canonEl.textContent = `${stat.canonDone} / ${stat.canonTotal}`;
@@ -98,7 +96,8 @@ function computeStats() {
     const eta = projectedFinishDate(ALL, w);
     if (!eta) { etaEl.textContent = '—'; etaSub.textContent = 'need more dated history'; }
     else {
-      etaEl.textContent = eta.toLocaleDateString(undefined, { day:'numeric', month:'short', year:'numeric' });
+      etaEl.textContent = eta.toLocaleDateString('en-GB', // the app is in English; a mixed-direction date reads scrambled
+        { day:'numeric', month:'short', year:'numeric' });
       etaSub.textContent = 'at current pace';
     }
   }
@@ -126,16 +125,15 @@ function computeStats() {
   }
 
   // === CONTINUE WATCHING === (uses watch order so a film can surface chronologically)
-  const next = ORDER.find(ep => !w[ep.id]);
+  const next = continueEpisode(ORDER, w, getSkipFiller());
   const cc = document.getElementById('continue-card');
   if (!next) {
-    document.getElementById('cc-label-text').textContent = 'All Caught Up';
+    document.getElementById('cc-label-text').textContent = 'All caught up';
     document.getElementById('cc-meta').innerHTML = '';
     document.getElementById('cc-title').textContent = 'You completed everything 🎉';
     document.getElementById('cc-arc').textContent = 'Every episode and film checked off. Legendary.';
     document.getElementById('cc-mark').style.display = 'none';
     document.getElementById('cc-play').hidden = true;
-    document.getElementById('cta-title').textContent = 'Mission accomplished';
     document.getElementById('cc-pct').textContent = '100%';
     document.getElementById('cc-count').textContent = `${s.all.total} / ${s.all.total}`;
     setRing(document.getElementById('cc-ring'), 100);
@@ -143,12 +141,12 @@ function computeStats() {
     const seriesLabel = next.series === 'naruto' ? 'Naruto' : next.series === 'shippuden' ? 'Shippuden' : 'Movies';
     const typeLabel = next.type;
     document.getElementById('cc-meta').innerHTML = `
-      <span class="series-tag">${seriesLabel}</span>
-      <span class="series-tag">${next.series === 'movies' ? next.num : 'Episode ' + next.num}</span>
-      <span class="type-tag type-${typeLabel}">${typeLabel}</span>
+      <span>${seriesLabel}, ${next.series === 'movies' ? next.num : 'episode ' + next.num}</span>
+      <span class="w-type" data-type="${typeLabel}">${typeLabel[0].toUpperCase() + typeLabel.slice(1)}</span>
     `;
     document.getElementById('cc-title').textContent = next.title;
-    document.getElementById('cc-arc').textContent = ARC_NAME[next.arcId] || 'Unknown Arc';
+    document.getElementById('cc-arc').textContent =
+      next.series === 'movies' || loadRevealed()[`arc-${next.arcId}`] ? ARC_NAME[next.arcId] || '' : ''; // spoiler: same rule as the tracker
 
     // Series-specific progress ring shows current series progress
     const seriesStat = next.series === 'naruto' ? s.n : next.series === 'shippuden' ? s.s : s.m;
@@ -160,19 +158,8 @@ function computeStats() {
     // Play button — only when this episode has an embed (data/embeds.js)
     const playBtn = document.getElementById('cc-play');
     playBtn.hidden = !hasEmbed(next.id);
-    playBtn.onclick = () => openPlayer(next, {
-      isWatched: (ep) => !!loadWatched()[ep.id],
-      markWatched: (ep) => {
-        const w3 = loadWatched();
-        if (w3[ep.id]) return;
-        w3[ep.id] = Date.now();
-        saveWatched(w3);
-        pushWatched(ep.id, w3[ep.id]);
-        computeStats();
-      },
-      nextEp: (ep) => ORDER[ORDER.findIndex(e => e.id === ep.id) + 1] || null,
-      siteUrl: (ep) => siteUrl(ep, ep.series),
-    });
+    playBtn.href = watchHref(next);
+    document.getElementById('cc-tracker').href = `tracker.html#ep-${next.id}`;
 
     // Mark button
     const markBtn = document.getElementById('cc-mark');
@@ -183,11 +170,8 @@ function computeStats() {
       w2[next.id] = Date.now();
       saveWatched(w2);
       pushWatched(next.id, w2[next.id]);
-      cc.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-      cc.style.transform = 'scale(0.985)';
       cc.style.opacity = '0.6';
       setTimeout(() => {
-        cc.style.transform = '';
         cc.style.opacity = '';
         computeStats();
       }, 280);
@@ -200,5 +184,6 @@ initAuthUI().then(s => initFriends(s)).catch(err => console.warn('[friends]', er
 
 // Refresh when the tab regains focus or another tab updates progress
 window.addEventListener('focus', computeStats);
+window.addEventListener('pageshow', (e) => { if (e.persisted) computeStats(); });
 window.addEventListener('storage', computeStats);
 window.addEventListener('shinobi:progress', computeStats);

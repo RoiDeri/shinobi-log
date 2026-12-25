@@ -4,22 +4,21 @@ import { siteUrl, imdbUrl } from '../core/links.js';
 import { loadWatched, saveWatched, setSidebar, loadRevealed, saveRevealed } from '../core/store.js';
 import { initTheme, wireThemeToggle } from '../ui/theme.js';
 import { remainingCanon } from '../core/stats.js';
-import { pushWatched, pushUnwatched } from '../core/sync.js';
+import { pushWatched, pushUnwatched, clearCloudProgress } from '../core/sync.js';
 import { initAuthUI } from '../ui/auth.js';
 import { initFriends } from '../ui/friends.js';
 import { hasEmbed, isUnavailable } from '../core/embeds.js';
-import { openPlayer } from '../ui/player.js';
-import { watchOrder } from '../core/catalog.js';
+import { watchHref } from '../core/watch.js';
 
 let watched = loadWatched();
 let currentFilter = 'all';
+let query = '';
 const save = () => saveWatched(watched);
 const arcById = (id) => ARCS.find(a => a.id === id);
-const ORDER = watchOrder();
-const ORDER_IDX = new Map(ORDER.map((e, i) => [e.id, i]));
 const PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>';
 
 const BADGE_TEXT = { canon:'Canon', filler:'Filler', mixed:'Mixed', movie:'Movies' };
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const STAR_SVG = `<svg class="star" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l2.95 6.6 7.05.65-5.3 4.95L18.4 22 12 18.27 5.6 22l1.7-7.8L2 9.25l7.05-.65L12 2z"/></svg>`;
 
 // ============================================================
@@ -46,24 +45,24 @@ function epRatingBadge(ep, series) {
 
 function arcBlockHtml(arc) {
   const rows = arc.eps.map(ep => `
-    <div class="ep-row ${watched[ep.id] ? 'watched' : ''}" id="ep-${ep.id}" data-id="${ep.id}" data-type="${ep.type}" data-arc="${arc.id}">
+    <div class="ep-row ${watched[ep.id] ? 'watched' : ''}" id="ep-${ep.id}" data-id="${ep.id}" data-type="${ep.type}" data-arc="${arc.id}" data-find="${esc(`${ep.num} ${ep.title}`.toLowerCase())}">
       <button type="button" class="ep-check" role="checkbox" aria-checked="${watched[ep.id] ? 'true' : 'false'}" aria-label="Mark episode ${ep.num} watched">${watched[ep.id] ? '✓' : ''}</button>
       <div class="ep-num">${ep.num}</div>
       <div class="ep-title">${epTitleHtml(ep, arc.series)}</div>
-      ${hasEmbed(ep.id) ? `<button type="button" class="ep-play" aria-label="Play episode ${ep.num}" title="Play here">${PLAY_SVG}</button>` : ''}
+      <span class="w-type" data-type="${ep.type}">${ep.type[0].toUpperCase() + ep.type.slice(1)}</span>
       ${epRatingBadge(ep, arc.series)}
-      <div class="ep-type ep-${ep.type}">${ep.type}</div>
+      ${hasEmbed(ep.id) ? `<a class="ep-play" href="${watchHref(ep)}" aria-label="Watch episode ${ep.num}" title="Watch">${PLAY_SVG}</a>` : ''}
     </div>`).join('');
   return `
     <div class="arc" id="arc-${arc.id}" data-arc-type="${arc.badge}">
       <div class="arc-header" data-arc="${arc.id}">
-        <button type="button" class="arc-toggle" aria-expanded="false" aria-label="Toggle episode list">▼</button>
-        <span class="arc-name">${arc.name}</span>
-        <span class="arc-badge badge-${arc.badge}">${BADGE_TEXT[arc.badge]}</span>
+        <button type="button" class="arc-toggle" aria-expanded="false" aria-label="Show episodes, ${rangeLabel(arc)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
         <span class="arc-eps">${rangeLabel(arc)}</span>
-        <button class="arc-check-all" data-arc="${arc.id}">Check All</button>
+        <div class="arc-title"><span class="arc-name">${arc.name}</span></div>
+        <span class="w-type" data-type="${arc.badge}">${BADGE_TEXT[arc.badge]}</span>
+        <div class="arc-progress"><div class="bar"><div class="fill-main" id="arc-bar-${arc.id}"></div></div><span class="arc-done" id="arc-done-${arc.id}"></span></div>
+        <button type="button" class="arc-check-all" data-arc="${arc.id}">Mark all</button>
       </div>
-      <div class="arc-mini-bar"><div class="arc-mini-fill" id="arc-bar-${arc.id}"></div></div>
       <div class="arc-body" id="arc-body-${arc.id}">${rows}</div>
     </div>`;
 }
@@ -95,20 +94,9 @@ function wireArcEvents() {
   });
   document.querySelectorAll('.ep-row').forEach(row => {
     row.addEventListener('click', (e) => {
-      if (e.target.closest('.ep-play')) { playEp(row.dataset.id); return; }
+      if (e.target.closest('.ep-play')) return; // a link to the Watch page
       toggleEp(row.dataset.id, row.dataset.arc);
     });
-  });
-}
-
-function playEp(id) {
-  const i = ORDER_IDX.get(id);
-  if (i === undefined) return;
-  openPlayer(ORDER[i], {
-    isWatched: (ep) => !!watched[ep.id],
-    markWatched: (ep) => { if (!watched[ep.id]) toggleEp(ep.id, ep.arcId); },
-    nextEp: (ep) => ORDER[ORDER_IDX.get(ep.id) + 1] || null,
-    siteUrl: (ep) => siteUrl(ep, ep.series),
   });
 }
 
@@ -172,7 +160,10 @@ function updateArcBar(arcId) {
   const total = arc.eps.length;
   const done = arc.eps.filter(ep => watched[ep.id]).length;
   const bar = document.getElementById(`arc-bar-${arcId}`);
-  if (bar) bar.style.width = total ? `${(done / total) * 100}%` : '0%';
+  if (!bar) return;
+  bar.style.width = total ? `${(done / total) * 100}%` : '0%';
+  document.getElementById(`arc-done-${arcId}`).textContent = `${done}/${total}`;
+  document.querySelector(`.arc-check-all[data-arc="${arcId}"]`).textContent = done === total ? 'Unmark all' : 'Mark all';
 }
 
 function toggleArc(arcId) {
@@ -321,6 +312,7 @@ function applyFilter(f) {
   currentFilter = f;
   document.querySelectorAll('.filter-btn[data-filter]').forEach(b => {
     b.classList.toggle('active', b.dataset.filter === f);
+    b.setAttribute('aria-pressed', String(b.dataset.filter === f));
   });
 
   document.querySelectorAll('.ep-row').forEach(row => {
@@ -330,13 +322,16 @@ function applyFilter(f) {
     if (f === 'canon' && type === 'filler') show = false;
     if (f === 'filler' && type !== 'filler') show = false;
     if (f === 'unwatched' && isWatched) show = false;
+    if (query) show = show && (/^\d+$/.test(query) ? row.dataset.find.match(/\d+/)?.[0] === query : row.dataset.find.includes(query));
     row.classList.toggle('hidden-filter', !show);
   });
 
   document.querySelectorAll('.arc').forEach(arcEl => {
     const visible = arcEl.querySelectorAll('.ep-row:not(.hidden-filter)').length > 0;
     arcEl.classList.toggle('all-hidden', !visible);
+    arcEl.classList.toggle('searching', !!query); // matches show even in collapsed arcs
   });
+  document.getElementById('no-match').hidden = !!document.querySelector('.arc:not(.all-hidden)');
   updateNoFillerBanner();
 }
 
@@ -363,8 +358,7 @@ function wireSpoilers() {
     const pill = document.createElement('button');
     pill.type = 'button';
     pill.className = 'spoiler-pill';
-    pill.textContent = 'SPOILER';
-    pill.setAttribute('aria-label', 'Reveal arc name');
+    pill.textContent = 'Show arc name';
     wrap.appendChild(pill);
 
     const respoil = document.createElement('button');
@@ -378,7 +372,7 @@ function wireSpoilers() {
       <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
       <line x1="1" y1="1" x2="23" y2="23"/>
     </svg>`;
-    wrap.parentNode.insertBefore(respoil, wrap.nextSibling);
+    wrap.after(respoil);
 
     const setSpoiler = (on) => { wrap.classList.toggle('spoilered', on); };
     setSpoiler(!revealedArcs[arcId]);
@@ -421,15 +415,25 @@ document.getElementById('collapse-btn').addEventListener('click', () => {
     const btn = el.querySelector('.arc-toggle');
     if (btn) btn.setAttribute('aria-expanded', anyExpanded ? 'false' : 'true');
   });
-  document.getElementById('collapse-btn').textContent = anyExpanded ? 'Expand All' : 'Collapse All';
+  document.getElementById('collapse-btn').textContent = anyExpanded ? 'Expand all' : 'Collapse all';
 });
 
-document.getElementById('reset-btn').addEventListener('click', () => {
-  if (confirm('Reset all progress? This cannot be undone.')) {
-    watched = {};
-    save();
-    renderAll();
-  }
+document.getElementById('reset-btn').addEventListener('click', async (e) => {
+  if (!confirm('Reset all progress, on this device and in your account if you are signed in? This cannot be undone.')) return;
+  // Account first: progress left there would come straight back on the next sync.
+  const btn = e.currentTarget;
+  btn.disabled = true;
+  const error = await clearCloudProgress();
+  btn.disabled = false;
+  if (error) { alert('Nothing was reset, because your account could not be reached. Check your connection and try again.'); return; }
+  watched = {};
+  save();
+  renderAll();
+});
+
+document.getElementById('search').addEventListener('input', (e) => {
+  query = e.target.value.trim().toLowerCase();
+  applyFilter(currentFilter);
 });
 
 const sidebar = document.getElementById('sidebar');
@@ -454,6 +458,19 @@ wireThemeToggle(document.getElementById('dark-toggle'), darkLabel);
 // INIT
 // ============================================================
 renderAll();
+// Coming back from the Watch page (tracker.html#ep-naruto-3): open that arc at the episode.
+function revealFromHash() {
+  const row = location.hash.startsWith('#ep-') && document.getElementById(location.hash.slice(1));
+  if (!row) return;
+  const arc = row.closest('.arc');
+  if (arc.classList.contains('collapsed')) toggleArc(row.dataset.arc);
+  document.querySelector('.ep-row.located')?.classList.remove('located');
+  row.classList.add('located');
+  row.scrollIntoView(); // .ep-row's scroll-margin-top keeps it clear of the sticky bars
+}
+revealFromHash();
+window.addEventListener('hashchange', revealFromHash);
+window.addEventListener('pageshow', (e) => { if (e.persisted) refreshFromStorage(); });
 initAuthUI().then(s => initFriends(s)).catch(err => console.warn('[friends]', err));
 window.addEventListener('shinobi:progress', refreshFromStorage);
 window.addEventListener('storage', (e) => { if (e.key === 'naruto-watched') refreshFromStorage(); });

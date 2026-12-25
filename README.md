@@ -26,8 +26,10 @@ server of its own. Download it and open `index.html`. It runs fully in your brow
 - **Optional account** (Google or email magic link) to sync progress live across devices.
 - **Profile and friends.** Pick a username and a ninja avatar, add friends, and see their
   progress update live.
-- **In-site player.** Episodes with a video get a ▶ Play button that plays them right in the
-  tracker, with "Mark watched" and "Next" controls. See [Player embeds](#player-embeds).
+- **Watch page.** Every episode with a video plays in the app, with the arc's episode list beside it,
+  previous/next, "Mark watched & next", a wide player and an option to skip filler. Shortcuts: `N` next,
+  `P` previous, `W` watched, `T` wide player. See [Player embeds](#player-embeds).
+- **Search.** Find any episode in the tracker by title or number.
 
 Your progress is saved in the browser (`localStorage`) first. Signing in only adds syncing on top.
 
@@ -104,7 +106,7 @@ The anon key is meant to be public; row-level security protects the data. Never 
 its video:
 
 - an `https` embed URL, a pasted `<iframe>` snippet, or `{ src, aspect: '4:3' }` → a ▶ Play
-  button that opens a sandboxed player;
+  button that opens it, sandboxed, on the Watch page (`watch.html#<episode id>`);
 - `null` → the source site has no video for that episode, so the row shows no Play button and
   no outside link (it would 404). Progress tracking works as normal.
 
@@ -127,7 +129,8 @@ hand are kept and labelled as such. It writes a summary to `embed-import-report.
 ## Project layout
 
 ```
-index.html, tracker.html      pages (home dashboard, full tracker)
+index.html, tracker.html,     pages (home dashboard, full tracker,
+watch.html                    player)
 404.html, sw.js, manifest     Pages fallback, service worker, PWA manifest
 assets/css/app.css            all styles (tokens from DESIGN.md)
 assets/js/data/               episodes, arcs (single source of truth), ratings, avatars, embeds, credit
@@ -145,7 +148,8 @@ DESIGN.md                     design system (colours, type, spacing)
 ### localStorage keys
 
 Existing users' progress lives under these keys. Don't rename them:
-`naruto-watched`, `naruto-theme`, `naruto-sidebar`, `naruto-revealed-arcs`, `naruto-auth-choice`.
+`naruto-watched`, `naruto-theme`, `naruto-sidebar`, `naruto-revealed-arcs`, `naruto-auth-choice`,
+`naruto-skip-filler`, `naruto-wide-player`.
 
 ## License
 

@@ -15,23 +15,22 @@ function frameSrc(page) {
   return d.split(/\s+/).slice(1);
 }
 
-test('Home and Tracker allow the same player frame origins, https only', () => {
-  const home = frameSrc('index.html'), tracker = frameSrc('tracker.html');
-  assert.deepEqual(home, tracker);
-  for (const o of home) assert.match(o, /^https:\/\/[a-z0-9.-]+$/, `exact https origin: ${o}`);
+test('only the Watch page may load frames, from exact https origins', () => {
+  for (const page of ['index.html', 'tracker.html']) assert.deepEqual(frameSrc(page), ["'none'"], page);
+  for (const o of frameSrc('watch.html')) assert.match(o, /^https:\/\/[a-z0-9.-]+$/, `exact https origin: ${o}`);
 });
 
 test('every embed in data/embeds.js is on the frame-src allow-list', () => {
-  const allowed = new Set(frameSrc('index.html'));
+  const allowed = new Set(frameSrc('watch.html'));
   const missing = new Set();
   for (const id of Object.keys(EMBEDS)) {
     const src = embedSrc(id);
     if (src && !allowed.has(new URL(src).origin)) missing.add(new URL(src).origin);
   }
-  assert.deepEqual([...missing], [], 'add these origins to the CSP in index.html and tracker.html');
+  assert.deepEqual([...missing], [], 'add these origins to the CSP in watch.html');
 });
 
 test('every credit host is on the allow-list', () => {
-  const allowedHosts = new Set(frameSrc('index.html').map(o => new URL(o).hostname));
+  const allowedHosts = new Set(frameSrc('watch.html').map(o => new URL(o).hostname));
   for (const h of EMBED_CREDIT?.hosts || []) assert.ok(allowedHosts.has(h), `${h} allowed`);
 });

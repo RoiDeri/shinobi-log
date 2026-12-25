@@ -239,3 +239,12 @@ export async function pushUnwatched(epId) {
   const s = (await c.auth.getSession()).data.session; if (!s) return;
   await c.from('progress').delete().eq('user_id', s.user.id).eq('ep_id', epId);
 }
+// Reset: removes all my progress from the account. Resolves to an error, or null (also when signed out).
+export async function clearCloudProgress() {
+  if (!syncEnabled()) return null;
+  try {
+    const c = await client();
+    const s = (await c.auth.getSession()).data.session; if (!s) return null;
+    return (await c.from('progress').delete().eq('user_id', s.user.id)).error || null;
+  } catch (err) { return err; }
+}
