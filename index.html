@@ -19,6 +19,7 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+<p id="load-error" role="alert" hidden style="margin:0;padding:16px;background:#b3261e;color:#fff;text-align:center">Some app files are missing. If you opened this from inside the ZIP, extract the whole ZIP first, then open index.html.</p>
 
 <div class="auth-overlay" id="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
   <div class="auth-card">
@@ -30,6 +31,10 @@
     <form id="auth-email-form">
       <input type="email" id="auth-email" name="email" aria-label="Email address" placeholder="you@example.com" autocomplete="email" spellcheck="false" required>
       <button type="submit">Email me a magic link</button>
+    </form>
+    <form id="auth-paste-form" hidden>
+      <input type="text" id="auth-paste" aria-label="Sign-in link from the email" placeholder="Paste the link from the email" autocomplete="off" spellcheck="false" required>
+      <button type="submit">Sign in</button>
     </form>
     <p class="auth-msg" id="auth-msg" aria-live="polite" hidden></p>
     <button class="auth-skip" id="auth-skip" type="button">Continue without an account</button>
@@ -304,7 +309,7 @@
   </footer>
 </main>
 
-<script type="module" src="assets/js/pages/home.js?v=5"></script>
-<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+<script src="assets/dist/home.js" onerror="document.getElementById('load-error').hidden=false"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 </body>
 </html>

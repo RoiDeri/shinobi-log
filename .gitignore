@@ -10,3 +10,6 @@ Thumbs.db
 
 # local Claude Code settings
 .claude/
+
+# Python cache
+__pycache__/

@@ -1750,8 +1750,9 @@ html.dark {
   .auth-or { color: var(--ink-faint); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; margin: 14px 0; }
   .auth-card input { padding: 11px 14px; background: var(--surface-2); border: 1px solid var(--hairline-strong); color: var(--ink); margin-bottom: 8px; }
   .auth-card input::placeholder { color: var(--ink-faint); }
-  #auth-email-form button { padding: 10px 16px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--hairline-strong); font-weight: 600; cursor: pointer; }
-  #auth-email-form button:hover { border-color: var(--accent); color: var(--accent-ink); }
+  #auth-paste-form { margin-top: 14px; }
+  #auth-email-form button, #auth-paste-form button { padding: 10px 16px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--hairline-strong); font-weight: 600; cursor: pointer; }
+  #auth-email-form button:hover, #auth-paste-form button:hover { border-color: var(--accent); color: var(--accent-ink); }
   .auth-skip { margin-top: 16px; background: none; border: none; color: var(--ink-subtle); text-decoration: underline; cursor: pointer; font-size: 0.8125rem; }
   .auth-skip:hover { color: var(--ink); }
   .auth-msg { font-size: 0.8125rem; color: var(--success); margin: 10px 0 0; }

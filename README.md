@@ -4,8 +4,8 @@ A watch tracker for **Naruto**, **Naruto Shippuden** and the **movies**, all in 
 chronological order. Tick off episodes as you go, see what's next, and, if you like, watch
 alongside your friends.
 
-It's a static site: plain HTML, CSS and JavaScript modules. No framework, no build step, no
-server of its own. It runs fully in your browser, and cloud sync is optional.
+It's a static site: plain HTML, CSS and JavaScript. No framework, nothing to set up, no
+server of its own. Download it and open `index.html`. It runs fully in your browser, and cloud sync is optional.
 
 > Unofficial fan project. Not affiliated with Masashi Kishimoto, Shueisha, Studio Pierrot or
 > any streaming service. No video is hosted here.
@@ -31,23 +31,38 @@ server of its own. It runs fully in your browser, and cloud sync is optional.
 
 Your progress is saved in the browser (`localStorage`) first. Signing in only adds syncing on top.
 
-## Run it locally
+## Install
 
-ES modules need to be served over HTTP (opening the file directly won't work):
+**[Download the ZIP](https://github.com/RoiDeri/shinobi-log/archive/refs/heads/master.zip)**, extract
+it, and double-click `index.html`. That's all: no server, no setup, nothing to edit.
+
+- Extract the whole ZIP first. Opening `index.html` from inside the ZIP window won't work.
+- Progress is saved in the browser you open it with.
+- Signing in is optional. In a downloaded copy, enter your email, then copy the link from the email
+  you get and paste it into the app. (Google sign-in can only return to a website, so it's offered
+  on the hosted version only.)
+- Videos, sign-in and web fonts need an internet connection. Tracking doesn't.
+
+Prefer not to download? Use <https://roideri.github.io/shinobi-log/>, which your browser can also
+install as an app.
+
+## Changing the code
+
+The pages load the ready-made files in `assets/dist/`, which are built from `assets/js/`. After
+editing anything in `assets/js/`, rebuild and commit both (needs Node 18.17 or newer):
 
 ```
-python -m http.server 8080
+npm install
+npm run build
 ```
 
-Then open <http://localhost:8080/>.
-
-> The service worker caches the app. If a change to JS or CSS doesn't show up, bump `CACHE` in
-> `sw.js` or hard-reload with DevTools → Application → "Update on reload".
+> On the hosted version a service worker caches the app. Bump `CACHE` in `sw.js` when you publish
+> a change.
 
 ## Tests
 
 The logic modules (watch order, stats, storage, sync merge, links, embeds) are unit-tested with
-Node's built-in test runner. Node 18 or newer, no dependencies:
+Node's built-in test runner, no dependencies. They also fail if `assets/dist/` is out of date:
 
 ```
 npm test
@@ -74,13 +89,14 @@ calls. To turn on accounts:
 1. Follow [`docs/supabase-setup.md`](docs/supabase-setup.md). It covers creating the project,
    auth providers, redirect URLs (localhost plus your Pages URL), and the `progress` table.
 2. Run [`docs/supabase-friends.sql`](docs/supabase-friends.sql) for friends and live updates.
-3. Put your project URL and **anon** key in `assets/js/config.js`.
+3. Put your project URL and **anon** key in `assets/js/config.js`, then run `npm run build`.
 
 The anon key is meant to be public; row-level security protects the data. Never put the
 `service_role` key in this file.
 
 > **Forking?** `config.js` in this repo points at the original project's Supabase. Replace it
-> with your own project's values, or clear both to run local-only.
+> with your own project's values, or clear both to run local-only. List your site's address in
+> `AUTH_RETURN_URLS` there to offer Google sign-in, then run `npm run build`.
 
 ## Player embeds
 
@@ -118,9 +134,10 @@ assets/js/data/               episodes, arcs (single source of truth), ratings, 
 assets/js/core/               store, catalog (watch order), stats, links, sync, friends, embeds
 assets/js/ui/                 theme, auth/profile, friends, player
 assets/js/pages/              per-page entry points
-assets/js/vendor/supabase.js  vendored supabase-js (loaded only when signed in)
+assets/js/vendor/supabase.js  vendored supabase-js
+assets/dist/                  built files the pages load (generated, don't edit)
 docs/                         Supabase setup + SQL
-scripts/                      embed importer and its tests
+scripts/                      build script, embed importer and its tests
 tests/                        node --test suites
 DESIGN.md                     design system (colours, type, spacing)
 ```

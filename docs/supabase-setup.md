@@ -53,6 +53,10 @@ export const SUPABASE_URL = 'https://<project>.supabase.co';
 export const SUPABASE_ANON_KEY = 'eyJ...';   // the "anon public" key — safe to commit (RLS-protected)
 ```
 
+Set `AUTH_RETURN_URLS` in the same file to your hosted address (exactly as in step 3, without the
+`**`), then run `npm install` and `npm run build`. Copies running anywhere else, including downloaded
+ones, sign in by pasting the emailed link.
+
 That's it. On the next load the login screen appears (skippable), Google + magic-link work, and
 existing local progress merges into the account on first sign-in.
 

@@ -1,15 +1,12 @@
 // Paths are relative to this file, so the app works at a domain root or in a subfolder (GitHub Pages).
-const CACHE = 'shinobi-v17';
+const CACHE = 'shinobi-v18';
 const ASSETS = [
   './', './index.html', './tracker.html', './assets/css/app.css',
-  './assets/js/data/episodes.js', './assets/js/data/arcs.js', './assets/js/data/ratings.js',
-  './assets/js/core/store.js', './assets/js/core/links.js', './assets/js/core/catalog.js', './assets/js/core/stats.js',
-  './assets/js/core/sync.js', './assets/js/config.js', './assets/js/data/avatars.js', './assets/js/data/embeds.js', './assets/js/data/embed-credit.js', './assets/js/core/embeds.js', './assets/js/ui/player.js', './assets/js/core/friends.js', './assets/js/ui/friends.js',
-  './assets/js/ui/theme.js', './assets/js/ui/auth.js', './assets/js/pages/home.js', './assets/js/pages/tracker.js',
+  './assets/dist/home.js', './assets/dist/tracker.js',
   './assets/img/icon-512.png', './assets/img/icon-maskable-512.png', './assets/img/icon.svg', './manifest.webmanifest',
 ];
-// Note: the 260KB vendored supabase client is NOT precached — it's dynamically imported
-// only when a signed-in session exists, and runtime-cached on first use.
+// Note: the supabase client (assets/dist/supabase.js) is NOT precached — it's loaded
+// only when accounts are used, and runtime-cached on first use.
 
 self.addEventListener('install', (e) => {
   // Fetch each asset fresh from the network (bypass the HTTP cache) so a new cache

@@ -6,7 +6,11 @@
   "type": "module",
   "description": "Shinobi Log — static Naruto watch tracker",
   "scripts": {
+    "build": "node scripts/build.mjs",
     "test": "node --test",
     "serve": "python -m http.server 8080"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

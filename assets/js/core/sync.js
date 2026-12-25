@@ -1,7 +1,7 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, AUTH_RETURN_URLS } from '../config.js';
 import { loadWatched, saveWatched } from './store.js';
 import { getAvatar } from '../data/avatars.js';
-// NOTE: the vendored Supabase client is imported lazily (dynamic import inside client())
+// NOTE: the vendored Supabase client is loaded lazily (a <script> added inside client())
 // so importing this module under Node (to test mergeWatched) never loads browser code.
 
 // ---- pure, unit-tested ----
@@ -39,12 +39,25 @@ export function applyRemoteChange(watched, payload, myId) {
 // ---- browser-only (guarded by syncEnabled); client loaded lazily ----
 export function syncEnabled() { return !!(SUPABASE_URL && SUPABASE_ANON_KEY); }
 
+// A plain script tag rather than import(): it also works when the app is opened as a file.
+function loadSupabase() {
+  return new Promise((resolve, reject) => {
+    if (globalThis.ShinobiSupabase) { resolve(globalThis.ShinobiSupabase); return; }
+    const s = document.createElement('script');
+    s.src = 'assets/dist/supabase.js';
+    s.onload = () => resolve(globalThis.ShinobiSupabase);
+    s.onerror = () => { s.remove(); reject(new Error('Could not load the sign-in code. Reload and try again.')); };
+    document.head.appendChild(s);
+  });
+}
+
 let _clientPromise = null;
 async function client() {
   if (!syncEnabled()) return null;
   if (!_clientPromise) {
-    _clientPromise = import('../vendor/supabase.js').then(m =>
+    _clientPromise = loadSupabase().then(m =>
       m.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } }));
+    _clientPromise.catch(() => { _clientPromise = null; }); // allow a retry
   }
   return _clientPromise;
 }
@@ -64,13 +77,36 @@ export async function onAuthChange(cb) {
 // /shinobi-log/ on GitHub Pages) — not the bare origin. Must be in Supabase's Redirect URLs.
 export function appBaseUrl(href = location.href) { return new URL('.', href).href; }
 
+// Can a sign-in redirect come back to this copy of the app?
+export function canReturnHere(href = location.href, allowed = AUTH_RETURN_URLS) {
+  return allowed.includes(appBaseUrl(href));
+}
+
+// What someone pasted from the sign-in email: the link itself, or a numeric code.
+// Returns the verifyOtp() arguments, or null if it is neither.
+export function parseEmailProof(text, email, supabaseUrl = SUPABASE_URL) {
+  const t = String(text || '').trim();
+  if (/^\d{6,10}$/.test(t)) return { email, token: t, type: 'email' };
+  try {
+    let u = new URL(t);
+    if (/(^|\.)google\.com$/.test(u.hostname) && u.pathname === '/url') u = new URL(u.searchParams.get('q') || u.searchParams.get('url'));
+    const hash = u.searchParams.get('token_hash') || u.searchParams.get('token');
+    if (u.origin !== new URL(supabaseUrl).origin || !hash) return null;
+    return { token_hash: hash, type: 'email' };
+  } catch { return null; }
+}
+export async function signInWithEmailProof(proof) {
+  const c = await client();
+  return c.auth.verifyOtp(proof);
+}
+
 export async function signInWithGoogle() {
   const c = await client();
   return c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: appBaseUrl() } });
 }
 export async function signInWithEmail(email) {
   const c = await client();
-  return c.auth.signInWithOtp({ email, options: { emailRedirectTo: appBaseUrl() } });
+  return c.auth.signInWithOtp({ email, options: canReturnHere() ? { emailRedirectTo: appBaseUrl() } : {} });
 }
 export async function signOut() { const c = await client(); return c && c.auth.signOut(); }
 

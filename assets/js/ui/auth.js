@@ -1,4 +1,4 @@
-import { syncEnabled, initAuth, onAuthChange, signInWithGoogle, signInWithEmail, signOut, pullAndMerge, getProfile, updateProfile, ensurePublicProfile, startLiveSync } from '../core/sync.js';
+import { syncEnabled, initAuth, onAuthChange, signInWithGoogle, signInWithEmail, signInWithEmailProof, parseEmailProof, canReturnHere, signOut, pullAndMerge, getProfile, updateProfile, ensurePublicProfile, startLiveSync } from '../core/sync.js';
 import { AVATARS, avatarSvg } from '../data/avatars.js';
 
 const CHOICE_KEY = 'naruto-auth-choice';
@@ -11,7 +11,7 @@ function showOverlay(show) {
   const o = el('auth-overlay'); if (!o) return;
   o.hidden = !show;
   for (const n of document.body.children) if (n !== o && n.tagName !== 'SCRIPT') n.inert = show;
-  if (show) el('auth-google')?.focus();
+  if (show) (canReturnHere() ? el('auth-google') : el('auth-email'))?.focus();
 }
 function setMsg(text, isErr) {
   const m = el('auth-msg'); if (!m) return;
@@ -130,6 +130,10 @@ export async function initAuthUI() {
   // session (and the lazily-loaded client) is still resolving.
   el('auth-skip')?.addEventListener('click', () => { setChoice('skip'); showOverlay(false); });
 
+  // Google can only return to a known web address, so a downloaded copy offers email only.
+  const pasteLink = !canReturnHere();
+  if (pasteLink) for (const n of document.querySelectorAll('#auth-google, .auth-or')) n.hidden = true;
+
   el('auth-google')?.addEventListener('click', async () => {
     setMsg('Opening Google…', false);
     try {
@@ -146,8 +150,23 @@ export async function initAuthUI() {
     try {
       const { error } = await signInWithEmail(email);
       if (error) throw error;
-      setMsg('Check your email for the sign-in link.', false);
+      if (pasteLink) {
+        el('auth-paste-form').hidden = false;
+        setMsg('Email sent. Don’t open the link in it: right-click it, copy the link address, and paste it here.', false);
+        el('auth-paste').focus();
+      } else setMsg('Check your email for the sign-in link.', false);
     } catch (err) { setMsg(err?.message || 'Could not send the link.', true); }
+  });
+
+  el('auth-paste-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const proof = parseEmailProof(el('auth-paste').value, el('auth-email').value.trim());
+    if (!proof) { setMsg('That isn’t the sign-in link. Copy the whole link address from the email.', true); return; }
+    setMsg('Signing in…', false);
+    try {
+      const { error } = await signInWithEmailProof(proof);   // SIGNED_IN below syncs and reloads
+      if (error) throw error;
+    } catch (err) { setMsg(err?.message || 'Could not sign in with that link.', true); }
   });
 
   onAuthChange((event, s) => {
@@ -161,7 +180,7 @@ export async function initAuthUI() {
       try { already = sessionStorage.getItem('shinobi-synced') === '1'; sessionStorage.setItem('shinobi-synced', '1'); } catch {}
       if (!already) pullAndMerge().then(() => location.reload());
     }
-  });
+  }).catch(err => console.warn('[auth] unavailable', err));
 
   // Resolve the current session (loads the client lazily), then decide on the overlay.
   let session = null;
