@@ -46,6 +46,19 @@ test('every video host is allowed to load', () => {
   assert.ok(hosts.size);
   for (const h of hosts) assert.equal(rules.mayLoad(`https://${h}/x`), true, h);
 });
+test('only the app’s own pages can ask for sign-in; the player only gets the ad cover hidden', () => {
+  const code = readFileSync(new URL('../desktop/preload.cjs', import.meta.url), 'utf8');
+  const run = (href, top) => {
+    const got = {}, window = {}; window.top = top ? window : {};
+    const electron = { contextBridge: { exposeInMainWorld: (k) => { got.api = k; } }, ipcRenderer: {}, webFrame: { insertCSS: (css) => { got.css = css; } } };
+    new Function('require', 'location', 'window', code)(() => electron, new URL(href), window);
+    return got;
+  };
+  assert.equal(run('file:///C:/app/index.html', true).api, 'shinobiDesktop');
+  assert.match(run('https://www.mp4upload.com/embed-a.html', false).css, /#m4ov/);
+  for (const [u, t] of [['https://www.mp4upload.com/embed-a.html', false], ['https://evil.example/', false], ['file:///C:/app/index.html', false]]) assert.equal(run(u, t).api, undefined, u);
+  assert.equal(run('https://drive.google.com/file/d/x/preview', false).css, undefined);
+});
 test('the page copy list covers every page', () => {
   const list = readFileSync(new URL('../desktop/copy-app.mjs', import.meta.url), 'utf8');
   for (const p of ['index', 'tracker', 'watch', 'account', 'friends', 'privacy']) assert.ok(list.includes(`'${p}.html'`), p);

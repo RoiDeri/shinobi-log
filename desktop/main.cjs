@@ -27,7 +27,8 @@ function createWindow() {
     width: 1280, height: 860, ...last.bounds, show: false, minWidth: 380, minHeight: 560,
     title: 'Shinobi Log', backgroundColor: '#fbf6f0', autoHideMenuBar: true,
     icon: path.join(APP_DIR, 'assets/img/icon.ico'),
-    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false,
+      nodeIntegrationInSubFrames: true } // only makes the preload run in the player too; pages still get no Node access,
   });
   // Links leave for the normal browser; pop-ups opened by a video player are dropped.
   win.webContents.setWindowOpenHandler(({ url }) => {
