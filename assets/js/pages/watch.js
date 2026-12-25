@@ -8,8 +8,7 @@ import { hasEmbed } from '../core/embeds.js';
 import { pushWatched, pushUnwatched } from '../core/sync.js';
 import { showVideo, creditHtml } from '../ui/player.js';
 import { initTheme, wireThemeToggle } from '../ui/theme.js';
-import { initAuthUI } from '../ui/auth.js';
-import { initFriends } from '../ui/friends.js';
+import { initSession } from '../ui/session.js';
 
 // The episode is the URL's #fragment (watch.html#naruto-3). A fragment, not a ?query, because
 // it also works when the app is opened as a file, and Back/Forward step through episodes.
@@ -170,7 +169,7 @@ el('w-wide').addEventListener('click', () => { const on = !getWide(); setWide(on
 
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-  if (e.target.closest?.('input:not([type=checkbox]), textarea, select, dialog') || !el('auth-overlay').hidden) return;
+  if (e.target.closest?.('input:not([type=checkbox]), textarea, select, dialog')) return;
   const k = e.key.toLowerCase();
   if (k === 'n' && !el('w-next-card').hidden) el('w-next-card').click();
   else if (k === 'p' && !el('w-prev-card').hidden) el('w-prev-card').click();
@@ -186,7 +185,7 @@ wireThemeToggle(el('dark-toggle'), darkLabel);
 const first = fromHash() || continueEpisode(ORDER, loadWatched(), getSkipFiller()) || ORDER[0];
 if (!fromHash()) history.replaceState(null, '', `#${first.id}`);
 show(first);
-initAuthUI().then(s => initFriends(s)).catch(err => console.warn('[friends]', err));
+initSession().catch(err => console.warn('[account]', err));
 window.addEventListener('shinobi:progress', renderProgress);
 window.addEventListener('storage', renderProgress);
 window.addEventListener('pageshow', (e) => { if (e.persisted) renderProgress(); });

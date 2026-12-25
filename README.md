@@ -23,8 +23,8 @@ server of its own. Download it and open `index.html`. It runs fully in your brow
 - **IMDb ratings** per episode, linking to IMDb.
 - **Light and dark themes.**
 - **Installable and offline (PWA).** Add it to your home screen; it works without a connection.
-- **Optional account** (Google or email magic link) to sync progress live across devices.
-- **Profile and friends.** Pick a username and a ninja avatar, add friends, and see their
+- **Optional account** (Google, an emailed link, or a password) to sync progress live across devices.
+- **Profile and friends.** Pick a username and an animal ninja (original art), add friends, and see their
   progress update live.
 - **Watch page.** Every episode with a video plays in the app, with the arc's episode list beside it,
   previous/next, "Mark watched & next", a wide player and an option to skip filler. Shortcuts: `N` next,
@@ -43,6 +43,8 @@ it, and double-click `index.html`. That's all: no server, no setup, nothing to e
 - Signing in is optional. In a downloaded copy, enter your email, then copy the link from the email
   you get and paste it into the app. (Google sign-in can only return to a website, so it's offered
   on the hosted version only.)
+- The easiest way to sign in to a downloaded copy: sign in once on the website, set a password on the
+  Account page, then use your email and that password here.
 - Videos, sign-in and web fonts need an internet connection. Tracking doesn't.
 
 Prefer not to download? Use <https://roideri.github.io/shinobi-log/>, which your browser can also
@@ -135,7 +137,7 @@ watch.html                    player)
 assets/css/app.css            all styles (tokens from DESIGN.md)
 assets/js/data/               episodes, arcs (single source of truth), ratings, avatars, embeds, credit
 assets/js/core/               store, catalog (watch order), stats, links, sync, friends, embeds
-assets/js/ui/                 theme, auth/profile, friends, player
+assets/js/ui/                 theme, session (account button, badge, sync), player
 assets/js/pages/              per-page entry points
 assets/js/vendor/supabase.js  vendored supabase-js
 assets/dist/                  built files the pages load (generated, don't edit)

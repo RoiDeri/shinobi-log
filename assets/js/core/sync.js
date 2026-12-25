@@ -108,7 +108,19 @@ export async function signInWithEmail(email) {
   const c = await client();
   return c.auth.signInWithOtp({ email, options: canReturnHere() ? { emailRedirectTo: appBaseUrl() } : {} });
 }
-export async function signOut() { const c = await client(); return c && c.auth.signOut(); }
+// 'local' = this device only, 'global' = every device.
+export async function signOut(scope = 'local') { const c = await client(); return c && c.auth.signOut({ scope }); }
+
+// Passwords are optional: they let an account sign in where redirects and emails don't work (downloaded copies).
+export async function signInWithPassword(email, password) {
+  const c = await client();
+  return c.auth.signInWithPassword({ email, password });
+}
+export async function setPassword(password) {
+  const c = await client();
+  return c.auth.updateUser({ password, data: { has_password: true } });
+}
+export const hasPassword = (session) => !!session?.user?.user_metadata?.has_password;
 
 // ---- profile (stored in the Supabase user's metadata — no extra table) ----
 export function cleanUsername(v) { return String(v || '').trim().replace(/\s+/g, ' ').slice(0, 24); }
@@ -171,6 +183,12 @@ export async function ensurePublicProfile(session) {
 export async function friendList() {
   const c = await client(); if (!c) return { data: [] };
   return c.rpc('friend_list');
+}
+// An accepted friend's watched map (the database only returns rows for accepted friends).
+export async function friendProgress(id) {
+  const c = await client();
+  const { data, error } = await c.from('progress').select('ep_id, watched_at').eq('user_id', id);
+  return { error, data: Object.fromEntries((data || []).map(r => [r.ep_id, isoToVal(r.watched_at)])) };
 }
 export async function requestFriend(name) {
   const c = await client();

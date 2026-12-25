@@ -5,8 +5,7 @@ import { loadWatched, saveWatched, setSidebar, loadRevealed, saveRevealed } from
 import { initTheme, wireThemeToggle } from '../ui/theme.js';
 import { remainingCanon } from '../core/stats.js';
 import { pushWatched, pushUnwatched, clearCloudProgress } from '../core/sync.js';
-import { initAuthUI } from '../ui/auth.js';
-import { initFriends } from '../ui/friends.js';
+import { initSession } from '../ui/session.js';
 import { hasEmbed, isUnavailable } from '../core/embeds.js';
 import { watchHref } from '../core/watch.js';
 
@@ -471,6 +470,6 @@ function revealFromHash() {
 revealFromHash();
 window.addEventListener('hashchange', revealFromHash);
 window.addEventListener('pageshow', (e) => { if (e.persisted) refreshFromStorage(); });
-initAuthUI().then(s => initFriends(s)).catch(err => console.warn('[friends]', err));
+initSession().catch(err => console.warn('[account]', err));
 window.addEventListener('shinobi:progress', refreshFromStorage);
 window.addEventListener('storage', (e) => { if (e.key === 'naruto-watched') refreshFromStorage(); });

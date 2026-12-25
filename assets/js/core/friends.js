@@ -28,3 +28,30 @@ export function sortFriends(rows) {
     || ((b.last_at ? Date.parse(b.last_at) : 0) - (a.last_at ? Date.parse(a.last_at) : 0))
     || String(a.username).localeCompare(String(b.username)));
 }
+
+const SERIES_KEYS = ['naruto', 'shippuden', 'movies'];
+// Where someone is up to: the first unseen episode after the last one they watched (skipped ones don't count).
+function nextAfterFurthest(watched, order) {
+  let last = -1;
+  order.forEach((e, i) => { if (watched[e.id]) last = i; });
+  return order.slice(last + 1).find(e => !watched[e.id]) || null;
+}
+// Two watched maps side by side, in watch order.
+export function compareProgress(mine, theirs, order) {
+  const series = Object.fromEntries(SERIES_KEYS.map(k => [k, { total: 0, me: 0, them: 0 }]));
+  let me = 0, them = 0;
+  for (const e of order) {
+    const s = series[e.series];
+    s.total++;
+    if (mine[e.id]) { s.me++; me++; }
+    if (theirs[e.id]) { s.them++; them++; }
+  }
+  return { me, them, series, theirNext: nextAfterFurthest(theirs, order), together: order.find(e => !mine[e.id] && !theirs[e.id]) || null };
+}
+
+// "3 episodes ahead of you" etc.
+export function aheadText(me, them) {
+  const d = Math.abs(me - them);
+  if (!d) return 'Level with you';
+  return `${d} episode${d === 1 ? '' : 's'} ${them > me ? 'ahead of' : 'behind'} you`;
+}

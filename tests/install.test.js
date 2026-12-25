@@ -7,11 +7,11 @@ import { canReturnHere, parseEmailProof } from '../assets/js/core/sync.js';
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 test('built files match assets/js (if this fails: npm install && npm run build)', () => {
-  for (const f of ['home', 'tracker', 'watch', 'supabase']) assert.ok(read(`assets/dist/${f}.js`).includes(`source:${sourceHash()} `), f);
+  for (const f of ['home', 'tracker', 'watch', 'account', 'friends', 'supabase']) assert.ok(read(`assets/dist/${f}.js`).includes(`source:${sourceHash()} `), f);
 });
 
 test('pages open straight from disk: no ES modules, and every local file exists', () => {
-  for (const page of ['index.html', 'tracker.html', 'watch.html']) {
+  for (const page of ['index.html', 'tracker.html', 'watch.html', 'account.html', 'friends.html']) {
     const html = read(page);
     assert.doesNotMatch(html, /type="module"/);
     for (const [, ref] of html.matchAll(/(?:src|href)="((?!https?:|#)[^"#?]+)/g)) assert.ok(existsSync(new URL(`../${ref}`, import.meta.url)), `${page}: ${ref}`);

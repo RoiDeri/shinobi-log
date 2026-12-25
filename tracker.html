@@ -7,7 +7,7 @@
 <title>Watch Tracker · Shinobi Log</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem('naruto-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 <link rel="stylesheet" href="assets/css/app.css">
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,26 +18,6 @@
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <p id="load-error" role="alert" hidden style="margin:0;padding:16px;background:#b3261e;color:#fff;text-align:center">Some app files are missing. If you opened this from inside the ZIP, extract the whole ZIP first, then open index.html.</p>
-
-<div class="auth-overlay" id="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
-  <div class="auth-card">
-    <div class="auth-mark" aria-hidden="true">忍</div>
-    <h2 id="auth-title">Shinobi Log</h2>
-    <p>Sign in to sync your progress across devices — or keep it on this device.</p>
-    <button class="auth-google" id="auth-google" type="button">Continue with Google</button>
-    <div class="auth-or">or</div>
-    <form id="auth-email-form">
-      <input type="email" id="auth-email" name="email" aria-label="Email address" placeholder="you@example.com" autocomplete="email" spellcheck="false" required>
-      <button type="submit">Email me a magic link</button>
-    </form>
-    <form id="auth-paste-form" hidden>
-      <input type="text" id="auth-paste" aria-label="Sign-in link from the email" placeholder="Paste the link from the email" autocomplete="off" spellcheck="false" required>
-      <button type="submit">Sign in</button>
-    </form>
-    <p class="auth-msg" id="auth-msg" aria-live="polite" hidden></p>
-    <button class="auth-skip" id="auth-skip" type="button">Continue without an account</button>
-  </div>
-</div>
 
 <!-- TOP NAV -->
 <nav class="topnav">
@@ -50,10 +30,11 @@
       <a href="index.html" class="nav-link"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9.5 20v-6h5v6"/></svg>Home</a>
       <a href="tracker.html" class="nav-link active" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>Tracker</a>
       <a href="watch.html" class="nav-link"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Watch</a>
+      <a href="friends.html" class="nav-link" id="nav-friends"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6.500 6.500-6.500s6.500 2.500 6.500 6.500M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14c2.200.900 3.500 3 3.500 6"/></svg>Friends<span class="nav-badge" id="friends-badge" hidden></span></a>
     </div>
     <div class="nav-spacer"></div>
     <button class="nav-pill" id="sidebar-toggle">Stats</button>
-    <button class="nav-pill" id="auth-btn" type="button" hidden>Sign in</button>
+    <a class="nav-pill" id="auth-btn" href="account.html" hidden>Sign in</a>
     <button class="dark-toggle" id="dark-toggle" aria-label="Toggle theme">
       <svg class="dt-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
       <svg class="dt-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line></svg>

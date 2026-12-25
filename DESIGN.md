@@ -142,7 +142,8 @@ No drop shadows on cards. No glows. No atmospheric radial gradients.
 - **Spiral** (Home only) — progress through the current series, filling from the centre. The one decorative element.
 - **Watch page** — black stage that keeps the video's shape, details below, episode list beside it (below at ≤1024).
 - **Input** — `--surface-1`, 1px `--hairline-strong`, radius `--r-md`, focus ring.
-- **Overlay (login)** — scrim `rgba(0,0,0,.6)` + blur, level-1 panel.
+- **Account and Friends** — full pages, never overlays. Your progress is accent orange; a friend's is the canon blue.
+- **Avatars** — original animal ninja only. No characters or artwork from the show.
 - Labels are sentence case; no uppercase, letter-spaced eyebrows.
 
 ## 7. Accessibility (binding)

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="frame-src 'none'">
+<title>Friends · Shinobi Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem('naruto-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fbf6f0">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="assets/img/icon.svg">
+</head>
+<body data-page="friends">
+<a class="skip-link" href="#main">Skip to content</a>
+<p id="load-error" role="alert" hidden style="margin:0;padding:16px;background:#b3261e;color:#fff;text-align:center">Some app files are missing. If you opened this from inside the ZIP, extract the whole ZIP first, then open index.html.</p>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="topnav-inner">
+    <a href="index.html" class="brand">
+      <div class="brand-mark" aria-hidden="true">忍</div>
+      <div class="brand-name">Shinobi Log</div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9.5 20v-6h5v6"/></svg>Home</a>
+      <a href="tracker.html" class="nav-link"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>Tracker</a>
+      <a href="watch.html" class="nav-link"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Watch</a>
+      <a href="friends.html" class="nav-link active" aria-current="page" id="nav-friends"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6.500 6.500-6.500s6.500 2.500 6.500 6.500M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14c2.200.900 3.500 3 3.500 6"/></svg>Friends<span class="nav-badge" id="friends-badge" hidden></span></a>
+    </div>
+    <div class="nav-spacer"></div>
+    <a class="nav-pill" id="auth-btn" href="account.html" hidden>Sign in</a>
+    <button class="dark-toggle" id="dark-toggle" aria-label="Toggle theme">
+      <svg class="dt-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      <svg class="dt-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line></svg>
+      <span id="dark-label">Dark</span>
+    </button>
+  </div>
+</nav>
+
+<main class="wrapper" id="main">
+  <p class="f-loading" id="view-loading">Loading your friends…</p>
+
+  <section class="a-narrow" id="view-out" hidden>
+    <div class="panel a-card f-out">
+      <h1 id="out-title">Watch along with friends</h1>
+      <p>Sign in to add friends, see how far everyone is, and find the next episode none of you has seen.</p>
+      <a class="w-btn primary" href="account.html">Sign in</a>
+    </div>
+  </section>
+
+  <section class="a-narrow" id="view-name" hidden>
+    <div class="panel a-card f-out">
+      <h1>Choose a username first</h1>
+      <p>Friends find you by your username. Pick one and save it on your account page.</p>
+      <a class="w-btn primary" href="account.html">Choose a username</a>
+    </div>
+  </section>
+
+  <section class="a-narrow" id="view-error" hidden>
+    <div class="panel a-card f-out">
+      <h1>Friends couldn't load</h1>
+      <p>Check your internet connection and try again.</p>
+      <button type="button" class="w-btn primary" id="f-retry">Try again</button>
+    </div>
+  </section>
+
+  <section id="view-friends" hidden>
+    <header class="page-head"><h1>Friends</h1><p>Who's furthest along? Open a friend to compare.</p></header>
+    <div class="f-layout">
+      <div>
+        <section id="f-requests" hidden><h2>Requests</h2><ul class="f-list" id="f-requests-list"></ul></section>
+        <p class="msg err" id="f-list-msg" role="status" hidden></p>
+        <ol class="f-list" id="f-board"></ol>
+        <p class="f-note" id="f-none" hidden>It's just you so far. Add someone by username, or send them your invite link.</p>
+      </div>
+      <aside class="a-side">
+        <form class="panel" id="f-add">
+          <h2>Add a friend</h2>
+          <label class="field">Their username<input id="f-name" maxlength="24" autocomplete="off" spellcheck="false" required></label>
+          <button type="submit" class="w-btn primary" id="f-add-btn">Add friend</button>
+          <p class="msg" id="f-msg" role="status" hidden></p>
+        </form>
+        <section class="panel">
+          <h2>Invite someone</h2>
+          <p>Your username is <b id="f-me"></b>. Anyone with your link can send you a request.</p>
+          <button type="button" class="w-btn" id="f-copy">Copy invite link</button>
+        </section>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<script src="assets/dist/friends.js" onerror="document.getElementById('load-error').hidden=false"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</body>
+</html>

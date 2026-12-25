@@ -57,7 +57,7 @@ Set `AUTH_RETURN_URLS` in the same file to your hosted address (exactly as in st
 `**`), then run `npm install` and `npm run build`. Copies running anywhere else, including downloaded
 ones, sign in by pasting the emailed link.
 
-That's it. On the next load the login screen appears (skippable), Google + magic-link work, and
+That's it. The Account page now offers Google, email links and passwords, and
 existing local progress merges into the account on first sign-in.
 
 ## How sync behaves
@@ -67,12 +67,18 @@ existing local progress merges into the account on first sign-in.
 - **Known limit:** un-watching an episode *while offline* isn't a tombstone, so it can re-appear on the
   next sync. While online + signed in, un-watch deletes the cloud row immediately.
 
+### Email needs your own mail server
+Supabase's built-in email only delivers to members of your Supabase organization, about 2 messages an
+hour. For anyone else to get sign-in links, add a provider under **Authentication → Emails → SMTP
+Settings** ([guide](https://supabase.com/docs/guides/auth/auth-smtp)). Google and password sign-in don't
+need it.
+
 ## 6. Friends + live sync (run once, after step 4)
 **SQL Editor → New query →** paste the whole of [`supabase-friends.sql`](supabase-friends.sql) and run it.
 It is idempotent (safe to run again). It adds:
 
 - **`profiles`** — username + avatar, unique usernames (case-insensitive). A row exists only once someone
-  *chooses* a username in the profile dialog; the email-prefix fallback is never published.
+  *chooses* a username on the Account page; the email-prefix fallback is never published.
 - **`friendships`** — requests and accepted friendships. Written only through server functions
   (`request_friend`, `respond_friend`, `remove_friend`, `friend_list`), so nobody can browse the user list
   or create a friendship on someone else's behalf.

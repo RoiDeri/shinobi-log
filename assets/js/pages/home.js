@@ -3,9 +3,8 @@ import { allEpisodes, watchOrder, seriesEpisodes } from '../core/catalog.js';
 import { loadWatched, saveWatched, getSkipFiller, loadRevealed } from '../core/store.js';
 import { countSeries, hoursWatched, pacePerWeek, projectedFinishDate } from '../core/stats.js';
 import { initTheme, wireThemeToggle } from '../ui/theme.js';
-import { pushWatched } from '../core/sync.js';
-import { initAuthUI } from '../ui/auth.js';
-import { initFriends } from '../ui/friends.js';
+import { pushWatched, syncEnabled } from '../core/sync.js';
+import { initSession, getChoice, setChoice } from '../ui/session.js';
 import { hasEmbed } from '../core/embeds.js';
 import { continueEpisode, watchHref } from '../core/watch.js';
 
@@ -180,7 +179,12 @@ function computeStats() {
 }
 
 computeStats();
-initAuthUI().then(s => initFriends(s)).catch(err => console.warn('[friends]', err));
+initSession().then(s => {
+  // Signed out and never asked: offer an account once, without getting in the way.
+  document.getElementById('invite').hidden = !!s || !!getChoice() || !syncEnabled();
+}).catch(err => console.warn('[account]', err));
+
+document.getElementById('invite-no').addEventListener('click', () => { setChoice('skip'); document.getElementById('invite').hidden = true; });
 
 // Refresh when the tab regains focus or another tab updates progress
 window.addEventListener('focus', computeStats);
