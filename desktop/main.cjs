@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { isAuthUrl, isAppUrl, opensInBrowser, waitForCode, usableBounds } = require('./rules.cjs');
+const { isAuthUrl, isAppUrl, mayLoad, opensInBrowser, waitForCode, usableBounds } = require('./rules.cjs');
 
 const APP_DIR = path.join(__dirname, 'app');
 const APP_URL = pathToFileURL(APP_DIR + path.sep).href;
@@ -89,6 +89,7 @@ else {
     ]));
     const allowed = new Set(['fullscreen', 'clipboard-sanitized-write']);
     session.defaultSession.setPermissionRequestHandler((_w, p, done) => done(allowed.has(p)));
+    session.defaultSession.webRequest.onBeforeRequest((d, done) => done({ cancel: !mayLoad(d.url) })); // no ads or trackers
     session.defaultSession.on('will-download', (e) => e.preventDefault()); // the app offers no downloads; players shouldn't either
     createWindow();
     startUpdates();

@@ -35,6 +35,17 @@ test('a saved window position off every screen is not used', () => {
 test('the app icon has transparent corners', () => {
   assert.equal(readFileSync(new URL('../assets/img/icon-512.png', import.meta.url))[25], 6); // PNG colour type: RGB + alpha
 });
+test('ads are refused, the app and its players are not', () => {
+  for (const ok of ['file:///C:/app/index.html', 'blob:https://www.mp4upload.com/1', 'https://www.mp4upload.com/embed-a.html', 'https://a2.mp4upload.com:183/d/x/video.mp4',
+    'wss://qspsywyemvgecpmwkfyz.supabase.co/realtime/v1', 'https://drive.google.com/file/d/x/preview', 'https://fonts.gstatic.com/a.woff2']) assert.equal(rules.mayLoad(ok), true, ok);
+  for (const ad of ['https://ads.example/a.js', 'https://notmp4upload.com/a.js', 'https://mp4upload.com.ads.example/', 'https://www.googletagmanager.com/gtag/js', 'http://www.mp4upload.com/', 'nope']) assert.equal(rules.mayLoad(ad), false, ad);
+});
+test('every video host is allowed to load', () => {
+  const data = readFileSync(new URL('../assets/js/data/embeds.js', import.meta.url), 'utf8');
+  const hosts = new Set([...data.matchAll(/https:\/\/([^/"']+)/g)].map(m => m[1]));
+  assert.ok(hosts.size);
+  for (const h of hosts) assert.equal(rules.mayLoad(`https://${h}/x`), true, h);
+});
 test('the page copy list covers every page', () => {
   const list = readFileSync(new URL('../desktop/copy-app.mjs', import.meta.url), 'utf8');
   for (const p of ['index', 'tracker', 'watch', 'account', 'friends', 'privacy']) assert.ok(list.includes(`'${p}.html'`), p);

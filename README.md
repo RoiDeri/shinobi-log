@@ -37,7 +37,8 @@ Your progress is saved in the browser (`localStorage`) first. Signing in only ad
 
 ### Windows app
 **[Download Shinobi-Log-Setup.exe](https://github.com/RoiDeri/shinobi-log/releases/latest/download/Shinobi-Log-Setup.exe)**
-and run it. Shinobi Log opens in its own window, with a desktop and Start menu shortcut. It isn't code-signed,
+and run it. Shinobi Log opens in its own window, with a desktop and Start menu shortcut. It blocks the video
+players' ads and trackers (in a browser, use an ad blocker for that). It isn't code-signed,
 so Windows may say it's from an unknown publisher: choose **More info → Run anyway**. It updates
 itself: new versions download in the background and install when you close it. To build it yourself: `cd desktop && npm install && npm run dist`.
 To release a version, raise `version` in `desktop/package.json`, build, and attach the setup file, its
@@ -52,6 +53,8 @@ it, and double-click `index.html`. That's all: no server, no setup, nothing to e
 - Progress is saved in the browser you open it with.
 - Signing in is optional. Create an account with an email and password on the Account page. Google sign-in
   works on the website and in the Windows app; to use such an account here, set a password on its Account page.
+- mp4upload videos stream over port 183. If they never start, the network or security software may be blocking
+  that port: try another connection.
 - Videos, sign-in and web fonts need an internet connection. Tracking doesn't.
 
 Prefer not to download? Use <https://roideri.github.io/shinobi-log/>, which your browser can also

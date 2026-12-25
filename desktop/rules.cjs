@@ -44,4 +44,15 @@ function usableBounds(b, screens) {
     && b.y >= s.y - 10 && b.y <= s.y + s.height - 100);
   return seen ? { x: b.x, y: b.y, width: b.width, height: b.height } : null;
 }
-module.exports = { usableBounds, isAuthUrl, isAppUrl, opensInBrowser, waitForCode, RETURN_URL, LINK_HOSTS };
+// Everything the app loads comes from these sites (subdomains included). All other requests are refused,
+// which removes the video players' ads and trackers without having to know each ad site's name.
+const LOAD_HOSTS = ['qspsywyemvgecpmwkfyz.supabase.co', 'mp4upload.com',
+  // Fonts, and the Google Drive player
+  'google.com', 'gstatic.com', 'googleapis.com', 'googleusercontent.com', 'googlevideo.com', 'ytimg.com', 'youtube.com'];
+function mayLoad(url) {
+  const u = parse(url);
+  if (!u) return false;
+  if (!['http:', 'https:', 'ws:', 'wss:'].includes(u.protocol)) return true; // the app's own files, data: and blob:
+  return ['https:', 'wss:'].includes(u.protocol) && LOAD_HOSTS.some(h => u.hostname === h || u.hostname.endsWith('.' + h));
+}
+module.exports = { mayLoad, usableBounds, isAuthUrl, isAppUrl, opensInBrowser, waitForCode, RETURN_URL, LINK_HOSTS };
