@@ -37,4 +37,11 @@ function waitForCode(http, { port = PORT, timeout = 5 * 60e3 } = {}) {
   ready.catch(() => clearTimeout(timer));
   return { ready, code, port: () => server.address()?.port, cancel: () => { stop(); fail(new Error('Google sign-in was restarted.')); } };
 }
-module.exports = { isAuthUrl, isAppUrl, opensInBrowser, waitForCode, RETURN_URL, LINK_HOSTS };
+// A saved window position is only used if enough of it is still on a connected screen.
+function usableBounds(b, screens) {
+  if (!b || ![b.x, b.y, b.width, b.height].every(Number.isFinite) || b.width < 380 || b.height < 560) return null;
+  const seen = screens.some(s => Math.min(b.x + b.width, s.x + s.width) - Math.max(b.x, s.x) >= 200
+    && b.y >= s.y - 10 && b.y <= s.y + s.height - 100);
+  return seen ? { x: b.x, y: b.y, width: b.width, height: b.height } : null;
+}
+module.exports = { usableBounds, isAuthUrl, isAppUrl, opensInBrowser, waitForCode, RETURN_URL, LINK_HOSTS };

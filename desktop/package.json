@@ -1,7 +1,7 @@
 {
   "name": "shinobi-log-desktop",
   "productName": "Shinobi Log",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "license": "MIT",
   "author": "RoiDeri",
@@ -19,10 +19,31 @@
   "build": {
     "appId": "io.github.roideri.shinobilog",
     "productName": "Shinobi Log",
-    "files": ["main.cjs", "preload.cjs", "rules.cjs", "app/**"],
-    "directories": { "output": "dist" },
-    "electronLanguages": ["en-US"],
-    "win": { "icon": "app/assets/img/icon-512.png", "target": "nsis" },
-    "nsis": { "oneClick": true, "perMachine": false, "artifactName": "Shinobi-Log-Setup.${ext}", "shortcutName": "Shinobi Log" }
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "rules.cjs",
+      "app/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "publish": { "provider": "github", "owner": "RoiDeri", "repo": "shinobi-log" },
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "icon": "app/assets/img/icon.ico",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Shinobi-Log-Setup.${ext}",
+      "shortcutName": "Shinobi Log"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
   }
 }

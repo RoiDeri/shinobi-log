@@ -27,6 +27,14 @@ test('sign-in code is received once; a cancelled sign-in is reported', async () 
   await fetch(`http://localhost:${b.port()}/?error=access_denied`);
   await assert.rejects(b.code, /cancelled/);
 });
+test('a saved window position off every screen is not used', () => {
+  const screens = [{ x: 0, y: 0, width: 1536, height: 816 }], b = { x: 100, y: 50, width: 1280, height: 700 };
+  assert.deepEqual(rules.usableBounds(b, screens), b);
+  for (const bad of [{ ...b, x: 3000 }, { ...b, y: -500 }, { ...b, width: 10 }, { x: 1 }, null]) assert.equal(rules.usableBounds(bad, screens), null);
+});
+test('the app icon has transparent corners', () => {
+  assert.equal(readFileSync(new URL('../assets/img/icon-512.png', import.meta.url))[25], 6); // PNG colour type: RGB + alpha
+});
 test('the page copy list covers every page', () => {
   const list = readFileSync(new URL('../desktop/copy-app.mjs', import.meta.url), 'utf8');
   for (const p of ['index', 'tracker', 'watch', 'account', 'friends', 'privacy']) assert.ok(list.includes(`'${p}.html'`), p);

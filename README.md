@@ -38,8 +38,10 @@ Your progress is saved in the browser (`localStorage`) first. Signing in only ad
 ### Windows app
 **[Download Shinobi-Log-Setup.exe](https://github.com/RoiDeri/shinobi-log/releases/latest/download/Shinobi-Log-Setup.exe)**
 and run it. Shinobi Log opens in its own window, with a desktop and Start menu shortcut. It isn't code-signed,
-so Windows may say it's from an unknown publisher: choose **More info → Run anyway**. New versions are
-installed by downloading it again. To build it yourself: `cd desktop && npm install && npm run dist`.
+so Windows may say it's from an unknown publisher: choose **More info → Run anyway**. It updates
+itself: new versions download in the background and install when you close it. To build it yourself: `cd desktop && npm install && npm run dist`.
+To release a version, raise `version` in `desktop/package.json`, build, and attach the setup file, its
+`.blockmap` and `latest.yml` from `desktop/dist` to a new GitHub release.
 
 ### Any browser
 
