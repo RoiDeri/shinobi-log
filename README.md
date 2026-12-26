@@ -56,7 +56,8 @@ version: use an email and password, or set a password on the website's Account p
   time skipping filler saves.
 - **Spoiler-safe.** Arc names are blurred until you tap to reveal them.
 - **Home dashboard.** Continue-watching card, overall progress, watch pace and a projected
-  finish date.
+  finish date. Switch on **Canon only** to leave filler out of every percentage. Of the films, only *The Last* counts
+  as canon.
 - **IMDb ratings** per episode, linking to IMDb.
 - **Light and dark themes.**
 - **Installable and offline (PWA).** Add it to your home screen; it works without a connection.
@@ -66,6 +67,8 @@ version: use an email and password, or set a password on the website's Account p
 - **Watch page.** Every episode with a video plays in the app, with the arc's episode list beside it,
   previous/next, "Mark watched & next", a wide player and an option to skip filler. Shortcuts: `N` next,
   `P` previous, `W` watched, `T` wide player. See [Player embeds](#player-embeds).
+- **Skip intro.** In the Windows app, a button (or `S`) jumps past the opening song. Its times are set per episode (Shippuden is still being filled in).
+  A website can't control another site's player, so there the Watch page shows when the intro ends instead.
 - **Search.** Find any episode in the tracker by title or number.
 
 Your progress is saved in the browser (`localStorage`) first. Signing in only adds syncing on top.
@@ -146,6 +149,12 @@ Episodes that share one combined video on the source site share the same URL, an
 labels them as a combined video. The credit line under the player comes from
 `assets/js/data/embed-credit.js` (set it to `null` to hide it).
 
+### Intro times
+
+`assets/js/data/intros.js` holds where the opening song starts and ends in each video. The times were measured from
+these exact videos, so if you replace a video, measure its intro again or remove its entry. The button itself is in
+`desktop/preload.cjs`.
+
 ### Refreshing the list
 
 `scripts/import_embeds.py` rebuilds `embeds.js` from the episode pages. For each page it checks
@@ -163,7 +172,7 @@ index.html, tracker.html,     pages (home dashboard, full tracker,
 watch.html                    player)
 404.html, sw.js, manifest     Pages fallback, service worker, PWA manifest
 assets/css/app.css            all styles (tokens from DESIGN.md)
-assets/js/data/               episodes, arcs (single source of truth), ratings, avatars, embeds, credit
+assets/js/data/               episodes, arcs (single source of truth), ratings, avatars, embeds, intros, credit
 assets/js/core/               store, catalog (watch order), stats, links, sync, friends, embeds
 assets/js/ui/                 theme, session (account button, badge, sync), player
 assets/js/pages/              per-page entry points
@@ -179,7 +188,7 @@ DESIGN.md                     design system (colours, type, spacing)
 
 Existing users' progress lives under these keys. Don't rename them:
 `naruto-watched`, `naruto-theme`, `naruto-sidebar`, `naruto-revealed-arcs`, `naruto-auth-choice`,
-`naruto-skip-filler`, `naruto-wide-player`.
+`naruto-skip-filler`, `naruto-wide-player`, `naruto-canon-only`.
 
 ## License
 

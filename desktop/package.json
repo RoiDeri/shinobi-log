@@ -1,7 +1,7 @@
 {
   "name": "shinobi-log-desktop",
   "productName": "Shinobi Log",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "private": true,
   "license": "MIT",
   "author": "RoiDeri",
@@ -28,7 +28,11 @@
     "directories": {
       "output": "dist"
     },
-    "publish": { "provider": "github", "owner": "RoiDeri", "repo": "shinobi-log" },
+    "publish": {
+      "provider": "github",
+      "owner": "RoiDeri",
+      "repo": "shinobi-log"
+    },
     "electronLanguages": [
       "en-US"
     ],

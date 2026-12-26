@@ -27,7 +27,7 @@ test('arcs are in true watch order (ids)', () => {
 });
 
 test('every arc has a non-empty name and a valid badge', () => {
-  const badges = new Set(['canon','filler','mixed','movie']);
+  const badges = new Set(['canon','filler','mixed']);
   for (const a of ARCS) {
     assert.ok(a.name && a.name.length > 0, `arc ${a.id} missing name`);
     assert.ok(badges.has(a.badge), `arc ${a.id} bad badge ${a.badge}`);
@@ -48,4 +48,11 @@ test('rangeLabel formats ranges and film counts', () => {
   assert.equal(rangeLabel(ARCS.find(a => a.id === '0')), 'Ep 1–19');
   assert.equal(rangeLabel(ARCS.find(a => a.id === '8')), 'Ep 220');
   assert.equal(rangeLabel(ARCS.find(a => a.id === 'm1')), '3 Films');
+});
+
+test('The Last is the only canon film', () => {
+  const films = ARCS.filter(a => a.series === 'movies').flatMap(a => a.eps);
+  assert.equal(films.length, 11);
+  assert.deepEqual(films.filter(f => f.type === 'canon').map(f => f.id), ['movie-10']);
+  assert.ok(films.every(f => f.type === 'canon' || f.type === 'filler'));
 });

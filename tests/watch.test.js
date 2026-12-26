@@ -21,6 +21,8 @@ test('next and previous follow the watch order, films included', () => {
   assert.equal(nextEpisode(ep('naruto-101'), order).id, 'movie-1');
   assert.equal(prevEpisode(ep('naruto-102'), order).id, 'movie-1');
   assert.equal(nextEpisode(ep('naruto-25'), order, true).id, 'naruto-27');
+  assert.equal(nextEpisode(ep('naruto-142'), order, true).id, 'naruto-220'); // filler films are skipped too
+  assert.equal(nextEpisode(ep('shippuden-493'), order, true).id, 'movie-10');
   assert.equal(nextEpisode(order.at(-1), order), null);
 });
 test('a combined video counts as one stop', () => {

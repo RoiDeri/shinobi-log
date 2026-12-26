@@ -73,22 +73,23 @@ export const ARCS = [
     eps: [...shipRange(480,483,'filler'), ...shipRange(484,500,'canon')] },
 
   // ---- MOVIES (displayed grouped at the end, as today) ----
-  { id:'m1', series:'movies', name:'Naruto Films (Part I)', badge:'movie', eps: [
-    { id:'movie-1', num:'Film 1', title:'Ninja Clash in the Land of Snow (2004)', type:'movie' },
-    { id:'movie-2', num:'Film 2', title:'Legend of the Stone of Gelel (2005)', type:'movie' },
-    { id:'movie-3', num:'Film 3', title:'Guardians of the Crescent Moon Kingdom (2006)', type:'movie' },
+  // The Last is the only canon film; the others are filler.
+  { id:'m1', series:'movies', name:'Naruto Films (Part I)', badge:'filler', eps: [
+    { id:'movie-1', num:'Film 1', title:'Ninja Clash in the Land of Snow (2004)', type:'filler' },
+    { id:'movie-2', num:'Film 2', title:'Legend of the Stone of Gelel (2005)', type:'filler' },
+    { id:'movie-3', num:'Film 3', title:'Guardians of the Crescent Moon Kingdom (2006)', type:'filler' },
   ]},
-  { id:'m2', series:'movies', name:'Naruto Shippuden Films', badge:'movie', eps: [
-    { id:'movie-4', num:'Film 4', title:'Shippuden Movie 1 — Shippuden (2007)', type:'movie' },
-    { id:'movie-5', num:'Film 5', title:'Shippuden Movie 2 — Bonds (2008)', type:'movie' },
-    { id:'movie-6', num:'Film 6', title:'Shippuden Movie 3 — Will of Fire (2009)', type:'movie' },
-    { id:'movie-7', num:'Film 7', title:'Shippuden Movie 4 — The Lost Tower (2010)', type:'movie' },
-    { id:'movie-8', num:'Film 8', title:'Shippuden Movie 5 — Blood Prison (2011)', type:'movie' },
-    { id:'movie-9', num:'Film 9', title:'Shippuden Movie 6 — Road to Ninja (2012)', type:'movie' },
+  { id:'m2', series:'movies', name:'Naruto Shippuden Films', badge:'filler', eps: [
+    { id:'movie-4', num:'Film 4', title:'Shippuden Movie 1 — Shippuden (2007)', type:'filler' },
+    { id:'movie-5', num:'Film 5', title:'Shippuden Movie 2 — Bonds (2008)', type:'filler' },
+    { id:'movie-6', num:'Film 6', title:'Shippuden Movie 3 — Will of Fire (2009)', type:'filler' },
+    { id:'movie-7', num:'Film 7', title:'Shippuden Movie 4 — The Lost Tower (2010)', type:'filler' },
+    { id:'movie-8', num:'Film 8', title:'Shippuden Movie 5 — Blood Prison (2011)', type:'filler' },
+    { id:'movie-9', num:'Film 9', title:'Shippuden Movie 6 — Road to Ninja (2012)', type:'filler' },
   ]},
-  { id:'m3', series:'movies', name:'The Last & Boruto Films', badge:'movie', eps: [
-    { id:'movie-10', num:'Film 10', title:'The Last: Naruto the Movie (2014)', type:'movie' },
-    { id:'movie-11', num:'Film 11', title:'Boruto: Naruto the Movie (2015)', type:'movie' },
+  { id:'m3', series:'movies', name:'The Last & Boruto Films', badge:'mixed', eps: [
+    { id:'movie-10', num:'Film 10', title:'The Last: Naruto the Movie (2014)', type:'canon' },
+    { id:'movie-11', num:'Film 11', title:'Boruto: Naruto the Movie (2015)', type:'filler' },
   ]},
 ];
 

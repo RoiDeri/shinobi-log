@@ -4,6 +4,7 @@ import { watchOrder } from '../core/catalog.js';
 import { loadWatched, saveWatched, loadRevealed, saveRevealed, getSkipFiller, setSkipFiller, getWide, setWide } from '../core/store.js';
 import { siteUrl, imdbUrl } from '../core/links.js';
 import { continueEpisode, nextEpisode, prevEpisode, nextPlayable, videoGroup } from '../core/watch.js';
+import { introsFor, introText } from '../core/intros.js';
 import { hasEmbed } from '../core/embeds.js';
 import { pushWatched, pushUnwatched } from '../core/sync.js';
 import { showVideo, creditHtml } from '../ui/player.js';
@@ -16,7 +17,7 @@ const el = (id) => document.getElementById(id);
 const ORDER = watchOrder();
 const BY_ID = new Map(ORDER.map(e => [e.id, e]));
 const SERIES = { naruto: 'Naruto', shippuden: 'Shippuden', movies: 'Movie' };
-const TYPE = { canon: 'Canon', filler: 'Filler', mixed: 'Mixed', movie: 'Movie' };
+const TYPE = { canon: 'Canon', filler: 'Filler', mixed: 'Mixed' };
 
 const label = (ep) => ep.series === 'movies' ? ep.num : `${SERIES[ep.series]} · Episode ${ep.num}`;
 const short = (ep) => ep.series === 'movies' ? ep.num : `Episode ${ep.num}`;
@@ -117,6 +118,11 @@ function show(ep) {
   el('w-combined').hidden = group.length < 2;
   el('w-combined').textContent = group.length < 2 ? '' : `One video for episodes ${group[0].num}–${group.at(-1).num}`;
 
+  // In the Windows app the player shows a "Skip intro" button instead (see the message listener below).
+  const intro = src && !window.shinobiDesktop ? introText(introsFor(ep.id)) : '';
+  el('w-intro').hidden = !intro;
+  el('w-intro').textContent = intro;
+
   const site = siteUrl(ep, ep.series);
   el('w-help').hidden = !src || !site;
   if (site) el('w-site').href = site;
@@ -138,6 +144,16 @@ window.addEventListener('hashchange', () => {
   if (!ep || ep === current) return;
   show(ep);
   window.scrollTo(0, 0);
+});
+
+// ---- skip intro (Windows app) ----
+// A website can't control another site's player. The app's preload.cjs can: it runs inside the player,
+// announces itself here, and gets this episode's intro times back.
+let player = null;
+window.addEventListener('message', (e) => {
+  if (!window.shinobiDesktop || e.data !== 'shinobi:player-ready' || !e.source || !current) return;
+  player = e.source;
+  player.postMessage({ shinobiIntros: introsFor(current.id) }, '*');
 });
 
 // ---- controls ----
@@ -175,6 +191,7 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'p' && !el('w-prev-card').hidden) el('w-prev-card').click();
   else if (k === 'w') toggleMark();
   else if (k === 't') el('w-wide').click();
+  else if (k === 's') player?.postMessage('shinobi:skip-intro', '*');
 });
 
 // ---- init ----

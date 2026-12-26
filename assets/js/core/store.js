@@ -4,6 +4,7 @@ const KEY_SIDEBAR  = 'naruto-sidebar';
 const KEY_REVEALED = 'naruto-revealed-arcs';
 const KEY_SKIP     = 'naruto-skip-filler';
 const KEY_WIDE     = 'naruto-wide-player';
+const KEY_CANON    = 'naruto-canon-only';
 
 // Pure: tolerant parse. Preserves both legacy `true` and timestamp values.
 export function parseWatched(raw) {
@@ -29,5 +30,7 @@ const flag = (k) => { try { return localStorage.getItem(k) === '1'; } catch { re
 const setFlag = (k, v) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch {} };
 export const getSkipFiller = () => flag(KEY_SKIP);
 export const setSkipFiller = (v) => setFlag(KEY_SKIP, v);
+export const getCanonOnly = () => flag(KEY_CANON);
+export const setCanonOnly = (v) => setFlag(KEY_CANON, v);
 export const getWide = () => flag(KEY_WIDE);
 export const setWide = (v) => setFlag(KEY_WIDE, v);

@@ -46,18 +46,21 @@ test('every video host is allowed to load', () => {
   assert.ok(hosts.size);
   for (const h of hosts) assert.equal(rules.mayLoad(`https://${h}/x`), true, h);
 });
-test('only the app’s own pages can ask for sign-in; the player only gets the ad cover hidden', () => {
+test('only the app’s own pages can ask for sign-in; the player only gets the ad cover hidden and intro times', () => {
   const code = readFileSync(new URL('../desktop/preload.cjs', import.meta.url), 'utf8');
   const run = (href, top) => {
-    const got = {}, window = {}; window.top = top ? window : {};
+    const got = { on: {}, sent: [] }, window = { addEventListener: (type, fn) => { got.on[type] = fn; } }; window.top = top ? window : { postMessage: (m) => got.sent.push(m) };
     const electron = { contextBridge: { exposeInMainWorld: (k) => { got.api = k; } }, ipcRenderer: {}, webFrame: { insertCSS: (css) => { got.css = css; } } };
-    new Function('require', 'location', 'window', code)(() => electron, new URL(href), window);
+    new Function('require', 'location', 'window', 'document', code)(() => electron, new URL(href), window, { addEventListener() {} });
     return got;
   };
   assert.equal(run('file:///C:/app/index.html', true).api, 'shinobiDesktop');
   assert.match(run('https://www.mp4upload.com/embed-a.html', false).css, /#m4ov/);
   for (const [u, t] of [['https://www.mp4upload.com/embed-a.html', false], ['https://evil.example/', false], ['file:///C:/app/index.html', false]]) assert.equal(run(u, t).api, undefined, u);
   assert.equal(run('https://drive.google.com/file/d/x/preview', false).css, undefined);
+  for (const u of ['https://www.mp4upload.com/embed-a.html', 'https://youtube.googleapis.com/embed/']) assert.deepEqual(run(u, false).sent, ['shinobi:player-ready'], u);
+  for (const u of ['https://evil.example/', 'https://mp4upload.com.evil.example/', 'file:///C:/app/index.html']) assert.deepEqual(run(u, false).sent, [], u);
+  assert.deepEqual(run('https://www.mp4upload.com/embed-a.html', true).sent, []);
 });
 test('the page copy list covers every page', () => {
   const list = readFileSync(new URL('../desktop/copy-app.mjs', import.meta.url), 'utf8');

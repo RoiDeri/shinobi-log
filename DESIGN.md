@@ -111,7 +111,7 @@ Manrope headings; eyebrow is the one positively-tracked, uppercased token.
 
 ## 3. Spacing — 4px base
 `--space-1` 4 · `--space-2` 8 · `--space-3` 12 · `--space-4` 16 · `--space-5` 24 · `--space-6` 32 ·
-`--space-8` 48 · `--space-12` 96. Container max-width **1180px**. Card interior padding `--space-5` (24).
+`--space-8` 48 · `--space-12` 96. Pages fill the window up to `--page` (2200px), with `--gutter` at the sides. Card interior padding `--space-5` (24).
 
 ## 4. Radius — restrained (kills the oversized-card look)
 `--r-xs` 6 · `--r-sm` 8 · `--r-md` 10 · `--r-lg` 14 · `--pill` 9999.

@@ -4,10 +4,10 @@ import { countSeries, hoursWatched, RUNTIME_MIN } from '../assets/js/core/stats.
 
 const eps = [
   { id:'a', type:'canon' }, { id:'b', type:'filler' },
-  { id:'c', type:'canon' }, { id:'m', type:'movie' },
+  { id:'c', type:'canon' }, { id:'m', type:'canon', series:'movies' },
 ];
 
-test('countSeries counts totals, done, canon (movie counts as canon) and filler', () => {
+test('countSeries counts totals, done, canon and filler', () => {
   const w = { a: 1700000000000, b: true, m: 123 };
   const r = countSeries(eps, w);
   assert.deepEqual(r, { total:4, done:3, canonTotal:3, canonDone:2, fillerTotal:1, fillerDone:1 });
@@ -27,11 +27,11 @@ const DAY = 86400000;
 test('remainingCanon counts unwatched canon eps + films and their minutes, excluding filler', () => {
   const eps = [
     { id:'a', type:'canon' }, { id:'b', type:'filler' }, { id:'c', type:'canon' },
-    { id:'d', type:'movie' }, { id:'e', type:'canon' },
+    { id:'d', type:'canon', series:'movies' }, { id:'f', type:'filler', series:'movies' }, { id:'e', type:'canon' },
   ];
   const w = { a: 1 }; // a watched
   const r = remainingCanon(eps, w);
-  // remaining canon = c,e (2); films = d (1); filler b excluded
+  // remaining canon = c,e (2); films = d (1); filler b and film f excluded
   assert.deepEqual(r, { eps: 2, films: 1, minutes: 2*23 + 1*95 });
 });
 
@@ -54,4 +54,19 @@ test('projectedFinishDate extrapolates remaining items at current pace', () => {
   assert.equal(projectedFinishDate(eps, {}, now), null);   // no pace -> null
   const allWatched = Object.fromEntries(eps.map(e => [e.id, now]));
   assert.equal(projectedFinishDate(eps, allWatched, now), null); // nothing remaining -> null
+});
+
+test('canon only leaves filler out of the totals and keeps canon films', async () => {
+  const { inScope } = await import('../assets/js/core/stats.js');
+  const w = { a: 1, b: 1 }; // one canon, one filler
+  assert.equal(inScope(eps, false), eps);
+  const r = countSeries(inScope(eps, true), w);
+  assert.equal(r.total, 3);
+  assert.equal(r.done, 1);
+  assert.equal(r.fillerTotal, 0);
+});
+
+test('of the films, only The Last is on the canon path', async () => {
+  const { allEpisodes } = await import('../assets/js/core/catalog.js');
+  assert.equal(remainingCanon(allEpisodes(), {}).films, 1);
 });

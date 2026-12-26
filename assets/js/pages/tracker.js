@@ -1,3 +1,4 @@
+import { allEpisodes } from '../core/catalog.js';
 import { ARCS, rangeLabel } from '../data/arcs.js';
 import { EP_RATINGS } from '../data/ratings.js';
 import { siteUrl, imdbUrl } from '../core/links.js';
@@ -16,7 +17,7 @@ const save = () => saveWatched(watched);
 const arcById = (id) => ARCS.find(a => a.id === id);
 const PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>';
 
-const BADGE_TEXT = { canon:'Canon', filler:'Filler', mixed:'Mixed', movie:'Movies' };
+const BADGE_TEXT = { canon:'Canon', filler:'Filler', mixed:'Mixed' };
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const STAR_SVG = `<svg class="star" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l2.95 6.6 7.05.65-5.3 4.95L18.4 22 12 18.27 5.6 22l1.7-7.8L2 9.25l7.05-.65L12 2z"/></svg>`;
 
@@ -188,7 +189,7 @@ function updateStats() {
         if (arc.series === 'naruto') nDone++;
         else if (arc.series === 'shippuden') sDone++;
         else mDone++;
-        if (ep.type === 'canon' || ep.type === 'movie') canonDone++;
+        if (ep.type !== 'filler') canonDone++;
       }
     });
     updateArcBar(arc.id);
@@ -229,14 +230,14 @@ function updateNoFillerBanner() {
   const el = document.getElementById('nofiller-banner');
   if (!el) return;
   if (currentFilter !== 'canon') { el.hidden = true; el.innerHTML = ''; return; }
-  const allEps = ARCS.flatMap(a => a.eps);
+  const allEps = allEpisodes();
   const { eps, films, minutes } = remainingCanon(allEps, watched);
   el.hidden = false;
   if (eps === 0 && films === 0) {
     el.innerHTML = 'Canon path complete — every canon episode and film watched.';
   } else {
     const hours = Math.round(minutes / 60);
-    el.innerHTML = `Canon path · <b>${eps}</b> episodes + <b>${films}</b> films left · ~<b>${hours}h</b> to finish`;
+    el.innerHTML = `Canon path · <b>${eps}</b> episodes + <b>${films}</b> film${films === 1 ? '' : 's'} left · ~<b>${hours}h</b> to finish`;
   }
 }
 
