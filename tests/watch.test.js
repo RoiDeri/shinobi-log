@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { watchOrder } from '../assets/js/core/catalog.js';
-import { continueEpisode, videoGroup, nextEpisode, prevEpisode, nextPlayable } from '../assets/js/core/watch.js';
+import { ARCS } from '../assets/js/data/arcs.js';
+import { groupRating, EP_RATINGS } from '../assets/js/data/ratings.js';
+import { describeEp } from '../assets/js/core/friends.js';
+import { videoGroups, groupNums, groupTitle, continueEpisode, videoGroup, nextEpisode, prevEpisode, nextPlayable } from '../assets/js/core/watch.js';
 
 const order = watchOrder();
 const ep = (id) => order.find(e => e.id === id);
@@ -30,6 +33,22 @@ test('a combined video counts as one stop', () => {
   assert.equal(nextEpisode(ep('shippuden-6'), order).id, 'shippuden-8');
   assert.equal(prevEpisode(ep('shippuden-7'), order).id, 'shippuden-5');
   assert.deepEqual(ids(videoGroup(ep('naruto-171'), order)), ['naruto-171']); // no video
+});
+test('episodes that share a video are one line, and every episode is on exactly one line', () => {
+  const lines = ARCS.flatMap(a => videoGroups(a.eps, order));
+  assert.deepEqual(lines.flat().map(e => e.id).sort(), order.map(e => e.id).sort());
+  for (const g of lines) {
+    assert.equal(new Set(g.map(e => e.arcId + e.type)).size, 1, `${groupNums(g)}: one arc, one type`);
+    g.forEach((e, i) => assert.equal(e.num, i ? g[0].num + i : e.num, 'in a row'));
+  }
+  const g = videoGroup(ep('shippuden-23'), order);
+  assert.equal(groupNums(g), '22–23');
+  assert.equal(groupTitle(g), "Chiyo's Secret Skills / Father and Mother");
+  assert.equal(groupNums(videoGroup(ep('shippuden-117'), order)), '116–118');
+  assert.equal(groupNums(videoGroup(ep('naruto-22'), order)), '22');
+  assert.equal(prevEpisode(ep('shippuden-24'), order).id, 'shippuden-22'); // the line's first episode
+  assert.equal(groupRating(g), (EP_RATINGS['shippuden-22'] + EP_RATINGS['shippuden-23']) / 2);
+  assert.equal(describeEp('shippuden-23'), 'Shippuden · Ep 22–23');
 });
 test('nextPlayable jumps over episodes without a video', () => {
   assert.equal(nextPlayable(ep('naruto-171'), order).id, 'movie-3'); // slotted after naruto-196

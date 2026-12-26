@@ -1,6 +1,6 @@
-import { allEpisodes } from '../core/catalog.js';
+import { allEpisodes, watchOrder } from '../core/catalog.js';
 import { ARCS, rangeLabel } from '../data/arcs.js';
-import { EP_RATINGS } from '../data/ratings.js';
+import { groupRating } from '../data/ratings.js';
 import { siteUrl, imdbUrl } from '../core/links.js';
 import { loadWatched, saveWatched, setSidebar, loadRevealed, saveRevealed } from '../core/store.js';
 import { initTheme, wireThemeToggle } from '../ui/theme.js';
@@ -8,8 +8,9 @@ import { remainingCanon } from '../core/stats.js';
 import { pushWatched, pushUnwatched, clearCloudProgress } from '../core/sync.js';
 import { initSession } from '../ui/session.js';
 import { hasEmbed, isUnavailable } from '../core/embeds.js';
-import { watchHref } from '../core/watch.js';
+import { watchHref, videoGroup, videoGroups, groupNums, groupTitle } from '../core/watch.js';
 
+const ORDER = watchOrder();
 let watched = loadWatched();
 let currentFilter = 'all';
 let query = '';
@@ -24,34 +25,37 @@ const STAR_SVG = `<svg class="star" viewBox="0 0 24 24" fill="currentColor" stro
 // ============================================================
 // RENDER
 // ============================================================
-function epTitleHtml(ep, series) {
+// `group` is the episodes in one video, usually just one. They share a line, and a page on the source site.
+function epTitleHtml(group, series) {
+  const ep = group[0], title = groupTitle(group);
   // Episodes marked `null` in data/embeds.js have no page on the source site: keep the row
   // and its progress controls, but don't link to a 404.
-  if (isUnavailable(ep.id)) return `<span title="Video unavailable from the current source">${ep.title}</span>`;
+  if (isUnavailable(ep.id)) return `<span title="Video unavailable from the current source">${title}</span>`;
   const url = siteUrl(ep, series);
-  if (!url) return ep.title;
-  return `<a href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${ep.title}</a>`;
+  if (!url) return title;
+  return `<a href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${title}</a>`;
 }
 
-function epRatingBadge(ep, series) {
-  const rating = EP_RATINGS[ep.id];
-  const url = imdbUrl(ep, series); // bug #6: badge -> IMDb
+function epRatingBadge(group, series) {
+  const rating = groupRating(group);
+  const url = imdbUrl(group[0], series); // bug #6: badge -> IMDb
   if (rating == null) {
     return `<a class="ep-rating empty" href="${url}" target="_blank" rel="noopener noreferrer" title="No rating data yet — view on IMDb" onclick="event.stopPropagation()">${STAR_SVG}<span>—</span></a>`;
   }
   const fixed = rating.toFixed(1);
-  return `<a class="ep-rating" href="${url}" target="_blank" rel="noopener noreferrer" title="IMDB rating ${fixed}/10 — view on IMDb" onclick="event.stopPropagation()">${STAR_SVG}<span>${fixed}</span></a>`;
+  return `<a class="ep-rating" href="${url}" target="_blank" rel="noopener noreferrer" title="${group.length > 1 ? `Average IMDb rating of ${groupNums(group)}:` : 'IMDb rating'} ${fixed}/10 — view on IMDb" onclick="event.stopPropagation()">${STAR_SVG}<span>${fixed}</span></a>`;
 }
 
 function arcBlockHtml(arc) {
-  const rows = arc.eps.map(ep => `
-    <div class="ep-row ${watched[ep.id] ? 'watched' : ''}" id="ep-${ep.id}" data-id="${ep.id}" data-type="${ep.type}" data-arc="${arc.id}" data-find="${esc(`${ep.num} ${ep.title}`.toLowerCase())}">
-      <button type="button" class="ep-check" role="checkbox" aria-checked="${watched[ep.id] ? 'true' : 'false'}" aria-label="Mark episode ${ep.num} watched">${watched[ep.id] ? '✓' : ''}</button>
-      <div class="ep-num">${ep.num}</div>
-      <div class="ep-title">${epTitleHtml(ep, arc.series)}</div>
+  const groups = videoGroups(arc.eps, ORDER);
+  const rows = groups.map(g => [g, g[0], groupNums(g)]).map(([g, ep, nums]) => `
+    <div class="ep-row" id="ep-${ep.id}" data-id="${ep.id}" data-ids="${g.map(e => e.id).join(' ')}" data-nums="${g.map(e => `${e.num}`.match(/\d+/)?.[0]).join(' ')}" data-type="${ep.type}" data-arc="${arc.id}" data-find="${esc(`${nums} ${groupTitle(g)}`.toLowerCase())}">
+      <button type="button" class="ep-check" role="checkbox" aria-checked="false" aria-label="Mark episode${g.length > 1 ? 's' : ''} ${nums} watched"></button>
+      <div class="ep-num">${nums}</div>
+      <div class="ep-title">${epTitleHtml(g, arc.series)}</div>
       <span class="w-type" data-type="${ep.type}">${ep.type[0].toUpperCase() + ep.type.slice(1)}</span>
-      ${epRatingBadge(ep, arc.series)}
-      ${hasEmbed(ep.id) ? `<a class="ep-play" href="${watchHref(ep)}" aria-label="Watch episode ${ep.num}" title="Watch">${PLAY_SVG}</a>` : ''}
+      ${epRatingBadge(g, arc.series)}
+      ${hasEmbed(ep.id) ? `<a class="ep-play" href="${watchHref(ep)}" aria-label="Watch episode${g.length > 1 ? 's' : ''} ${nums}" title="Watch">${PLAY_SVG}</a>` : ''}
     </div>`).join('');
   return `
     <div class="arc" id="arc-${arc.id}" data-arc-type="${arc.badge}">
@@ -63,7 +67,7 @@ function arcBlockHtml(arc) {
         <div class="arc-progress"><div class="bar"><div class="fill-main" id="arc-bar-${arc.id}"></div></div><span class="arc-done" id="arc-done-${arc.id}"></span></div>
         <button type="button" class="arc-check-all" data-arc="${arc.id}">Mark all</button>
       </div>
-      <div class="arc-body" id="arc-body-${arc.id}">${rows}</div>
+      <div class="arc-body${groups.some(g => g.length > 1) ? ' has-ranges' : ''}" id="arc-body-${arc.id}">${rows}</div>
     </div>`;
 }
 
@@ -74,6 +78,7 @@ function renderAll() {
   }
   wireArcEvents();
   wireSpoilers();
+  document.querySelectorAll('.ep-row').forEach(paintRow);
   document.querySelectorAll('.arc').forEach(el => el.classList.add('collapsed'));
   updateStats();
   applyFilter(currentFilter);
@@ -95,26 +100,32 @@ function wireArcEvents() {
   document.querySelectorAll('.ep-row').forEach(row => {
     row.addEventListener('click', (e) => {
       if (e.target.closest('.ep-play')) return; // a link to the Watch page
-      toggleEp(row.dataset.id, row.dataset.arc);
+      toggleRow(row);
     });
   });
 }
 
-function toggleEp(id, arcId) {
-  if (watched[id]) delete watched[id];
-  else watched[id] = Date.now();
+// A line is ticked once every episode in its video is watched; "–" means only some of them are.
+function paintRow(row) {
+  const ids = row.dataset.ids.split(' '), done = ids.filter(id => watched[id]).length;
+  const all = done === ids.length;
+  row.classList.toggle('watched', all);
+  const check = row.querySelector('.ep-check');
+  check.textContent = all ? '✓' : done ? '–' : '';
+  check.setAttribute('aria-checked', all ? 'true' : done ? 'mixed' : 'false');
+}
+
+function toggleRow(row) {
+  const ids = row.dataset.ids.split(' ');
+  const on = !ids.every(id => watched[id]);
+  const changed = ids.filter(id => !!watched[id] !== on);
+  const now = Date.now();
+  for (const id of changed) { if (on) watched[id] = now; else delete watched[id]; }
   save();
-  if (watched[id]) pushWatched(id, watched[id]); else pushUnwatched(id);
-  const isWatched = !!watched[id];
-  const row = document.getElementById(`ep-${id}`);
-  if (row) {
-    row.classList.toggle('watched', isWatched);
-    const check = row.querySelector('.ep-check');
-    check.textContent = isWatched ? '✓' : '';
-    check.setAttribute('aria-checked', isWatched ? 'true' : 'false');
-  }
+  for (const id of changed) { if (on) pushWatched(id, now); else pushUnwatched(id); }
+  paintRow(row);
   updateStats();
-  updateArcBar(arcId);
+  updateArcBar(row.dataset.arc);
 }
 
 function checkAll(arcId, e) {
@@ -125,15 +136,8 @@ function checkAll(arcId, e) {
   arc.eps.forEach(ep => {
     if (allWatched) delete watched[ep.id];
     else if (!watched[ep.id]) watched[ep.id] = now;
-    const isWatched = !!watched[ep.id];
-    const row = document.getElementById(`ep-${ep.id}`);
-    if (row) {
-      row.classList.toggle('watched', isWatched);
-      const check = row.querySelector('.ep-check');
-      check.textContent = isWatched ? '✓' : '';
-      check.setAttribute('aria-checked', isWatched ? 'true' : 'false');
-    }
   });
+  document.querySelectorAll(`#arc-body-${arcId} .ep-row`).forEach(paintRow);
   save();
   arc.eps.forEach(ep => { if (watched[ep.id]) pushWatched(ep.id, watched[ep.id]); else pushUnwatched(ep.id); });
   updateStats();
@@ -143,13 +147,7 @@ function checkAll(arcId, e) {
 // Re-read progress (another device via live sync, or another tab) and repaint rows + stats.
 function refreshFromStorage() {
   watched = loadWatched();
-  document.querySelectorAll('.ep-row').forEach(row => {
-    const isWatched = !!watched[row.dataset.id];
-    row.classList.toggle('watched', isWatched);
-    const check = row.querySelector('.ep-check');
-    check.textContent = isWatched ? '✓' : '';
-    check.setAttribute('aria-checked', isWatched ? 'true' : 'false');
-  });
+  document.querySelectorAll('.ep-row').forEach(paintRow);
   updateStats();
   ARCS.forEach(a => updateArcBar(a.id));
   if (currentFilter === 'unwatched') applyFilter(currentFilter);
@@ -322,7 +320,7 @@ function applyFilter(f) {
     if (f === 'canon' && type === 'filler') show = false;
     if (f === 'filler' && type !== 'filler') show = false;
     if (f === 'unwatched' && isWatched) show = false;
-    if (query) show = show && (/^\d+$/.test(query) ? row.dataset.find.match(/\d+/)?.[0] === query : row.dataset.find.includes(query));
+    if (query) show = show && (/^\d+$/.test(query) ? row.dataset.nums.split(' ').includes(query) : row.dataset.find.includes(query));
     row.classList.toggle('hidden-filter', !show);
   });
 
@@ -460,7 +458,8 @@ wireThemeToggle(document.getElementById('dark-toggle'), darkLabel);
 renderAll();
 // Coming back from the Watch page (tracker.html#ep-naruto-3): open that arc at the episode.
 function revealFromHash() {
-  const row = location.hash.startsWith('#ep-') && document.getElementById(location.hash.slice(1));
+  const ep = location.hash.startsWith('#ep-') && ORDER.find(e => e.id === location.hash.slice(4));
+  const row = ep && document.getElementById(`ep-${videoGroup(ep, ORDER)[0].id}`);
   if (!row) return;
   const arc = row.closest('.arc');
   if (arc.classList.contains('collapsed')) toggleArc(row.dataset.arc);

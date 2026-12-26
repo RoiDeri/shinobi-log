@@ -41,7 +41,7 @@ test('applyRemoteChange does not mutate its input', () => {
 
 test('describeEp labels series episodes and films', () => {
   assert.equal(describeEp('naruto-12'), 'Naruto · Ep 12');
-  assert.equal(describeEp('shippuden-120'), 'Shippuden · Ep 120');
+  assert.equal(describeEp('shippuden-120'), 'Shippuden · Ep 119–120');
   assert.match(describeEp('movie-1'), /^Film 1/);
   assert.equal(describeEp('nope'), '');
 });

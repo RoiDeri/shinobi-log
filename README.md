@@ -145,8 +145,8 @@ its video:
 
 An id that isn't in the map at all keeps its regular outside watch link.
 
-Episodes that share one combined video on the source site share the same URL, and the player
-labels them as a combined video. The credit line under the player comes from
+Episodes that share one combined video on the source site share the same URL. The site shows them
+as one line ("22–23"), ticked together; progress still counts each episode. The credit line under the player comes from
 `assets/js/data/embed-credit.js` (set it to `null` to hide it).
 
 ### Intro times

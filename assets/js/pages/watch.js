@@ -1,9 +1,9 @@
 import { ARCS } from '../data/arcs.js';
-import { EP_RATINGS } from '../data/ratings.js';
+import { groupRating } from '../data/ratings.js';
 import { watchOrder } from '../core/catalog.js';
 import { loadWatched, saveWatched, loadRevealed, saveRevealed, getSkipFiller, setSkipFiller, getWide, setWide } from '../core/store.js';
 import { siteUrl, imdbUrl } from '../core/links.js';
-import { continueEpisode, nextEpisode, prevEpisode, nextPlayable, videoGroup } from '../core/watch.js';
+import { continueEpisode, nextEpisode, prevEpisode, nextPlayable, videoGroup, videoGroups, groupNums, groupTitle } from '../core/watch.js';
 import { introsFor, introText } from '../core/intros.js';
 import { hasEmbed } from '../core/embeds.js';
 import { pushWatched, pushUnwatched } from '../core/sync.js';
@@ -19,8 +19,10 @@ const BY_ID = new Map(ORDER.map(e => [e.id, e]));
 const SERIES = { naruto: 'Naruto', shippuden: 'Shippuden', movies: 'Movie' };
 const TYPE = { canon: 'Canon', filler: 'Filler', mixed: 'Mixed' };
 
-const label = (ep) => ep.series === 'movies' ? ep.num : `${SERIES[ep.series]} · Episode ${ep.num}`;
-const short = (ep) => ep.series === 'movies' ? ep.num : `Episode ${ep.num}`;
+// Episodes that share one video are one stop, named together: "Episodes 22–23".
+const short = (ep) => { const g = videoGroup(ep, ORDER); return ep.series === 'movies' ? ep.num : `Episode${g.length > 1 ? 's' : ''} ${groupNums(g)}`; };
+const label = (ep) => ep.series === 'movies' ? ep.num : `${SERIES[ep.series]} · ${short(ep)}`;
+const title = (ep) => groupTitle(videoGroup(ep, ORDER));
 
 let current = null;
 
@@ -39,7 +41,7 @@ function setWatched(eps, on) {
 function setNav(id, ep, text) {
   const a = el(id);
   a.hidden = !ep;
-  if (ep) { a.href = `#${ep.id}`; a.querySelector('.w-nav-title').textContent = `${short(ep)}: ${ep.title}`; a.setAttribute('aria-label', `${text}: ${short(ep)}, ${ep.title}`); }
+  if (ep) { a.href = `#${ep.id}`; a.querySelector('.w-nav-title').textContent = `${short(ep)}: ${title(ep)}`; a.setAttribute('aria-label', `${text}: ${short(ep)}, ${title(ep)}`); }
 }
 
 function renderProgress() {
@@ -51,7 +53,7 @@ function renderProgress() {
 
   const mark = el('w-mark');
   mark.setAttribute('aria-pressed', String(done));
-  mark.querySelector('span').textContent = done ? 'Watched' : group.length > 1 ? `Mark ${group[0].num}–${group.at(-1).num} watched` : 'Mark watched';
+  mark.querySelector('span').textContent = done ? 'Watched' : group.length > 1 ? `Mark ${groupNums(group)} watched` : 'Mark watched';
   const go = el('w-next');
   go.querySelector('span').textContent = !next ? 'Finish' : done ? 'Next episode' : 'Mark watched & next';
   go.hidden = !next && done;
@@ -64,7 +66,7 @@ function renderProgress() {
   el('w-arc-count').textContent = `${count} / ${arc.eps.length}`;
   el('w-arc-bar').style.width = `${(count / arc.eps.length) * 100}%`;
   for (const a of el('w-list').querySelectorAll('a')) {
-    const on = !!w[a.dataset.id];
+    const on = a.dataset.ids.split(' ').every(id => w[id]);
     a.classList.toggle('watched', on);
     a.querySelector('.w-item-state').textContent = on ? 'Watched' : '';
   }
@@ -79,10 +81,12 @@ function renderArcName() {
 
 function renderList() {
   const arc = ARCS.find(a => a.id === current.arcId);
-  el('w-list').innerHTML = arc.eps.map(e => `
-    <li><a href="#${e.id}" data-id="${e.id}"${e.id === current.id ? ' aria-current="true"' : ''}>
-      <span class="w-item-num">${e.series === 'movies' ? e.num.replace('Film ', '') : e.num}</span>
-      <span class="w-item-title">${e.title}</span>
+  const groups = videoGroups(arc.eps, ORDER);
+  el('w-list').classList.toggle('has-ranges', groups.some(g => g.length > 1));
+  el('w-list').innerHTML = groups.map(g => [g, g[0]]).map(([g, e]) => `
+    <li><a href="#${e.id}" data-ids="${g.map(x => x.id).join(' ')}"${e.id === current.id ? ' aria-current="true"' : ''}>
+      <span class="w-item-num">${e.series === 'movies' ? e.num.replace('Film ', '') : groupNums(g)}</span>
+      <span class="w-item-title">${groupTitle(g)}</span>
       ${e.type === 'filler' ? '<span class="w-item-tag">Filler</span>' : ''}${hasEmbed(e.id) ? '' : '<span class="w-item-tag">No video</span>'}
       <svg class="w-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg>
       <span class="sr-only w-item-state"></span>
@@ -92,13 +96,13 @@ function renderList() {
   list.scrollTop = cur.offsetTop - list.clientHeight / 2 + cur.offsetHeight / 2;
 }
 
-function show(ep) {
+function show(ep) { // always the first episode of its video: see fromHash
   const focusInList = el('w-list').contains(document.activeElement);
   current = ep;
   const group = videoGroup(ep, ORDER);
-  document.title = `${label(ep)} · ${ep.title} · Shinobi Log`;
+  document.title = `${label(ep)} · ${title(ep)} · Shinobi Log`;
   el('w-kicker').textContent = label(ep);
-  el('w-title').textContent = ep.title;
+  el('w-title').textContent = title(ep);
 
   const src = showVideo(el('player-frame'), ep);
   el('player-frame').hidden = !src;
@@ -112,11 +116,11 @@ function show(ep) {
   const type = el('w-type');
   type.textContent = TYPE[ep.type] || ep.type;
   type.dataset.type = ep.type;
-  const rating = EP_RATINGS[ep.id];
+  const rating = groupRating(group);
   el('w-rating').hidden = rating == null;
   if (rating != null) { el('w-rating').href = imdbUrl(ep, ep.series); el('w-rating-num').textContent = rating.toFixed(1); }
   el('w-combined').hidden = group.length < 2;
-  el('w-combined').textContent = group.length < 2 ? '' : `One video for episodes ${group[0].num}–${group.at(-1).num}`;
+  el('w-combined').textContent = group.length < 2 ? '' : `${group.length} episodes in one video`;
 
   // In the Windows app the player shows a "Skip intro" button instead (see the message listener below).
   const intro = src && !window.shinobiDesktop ? introText(introsFor(ep.id)) : '';
@@ -138,7 +142,8 @@ function show(ep) {
 }
 
 // ---- routing ----
-const fromHash = () => BY_ID.get(location.hash.slice(1));
+// A link to the second episode of a shared video (#shippuden-23) opens that video's one page.
+const fromHash = () => { const ep = BY_ID.get(location.hash.slice(1)); return ep && videoGroup(ep, ORDER)[0]; };
 window.addEventListener('hashchange', () => {
   const ep = fromHash();               // other fragments (the skip link's #main) are not episodes
   if (!ep || ep === current) return;
@@ -199,7 +204,7 @@ const darkLabel = el('dark-label');
 initTheme(darkLabel);
 wireThemeToggle(el('dark-toggle'), darkLabel);
 
-const first = fromHash() || continueEpisode(ORDER, loadWatched(), getSkipFiller()) || ORDER[0];
+const first = fromHash() || videoGroup(continueEpisode(ORDER, loadWatched(), getSkipFiller()) || ORDER[0], ORDER)[0];
 if (!fromHash()) history.replaceState(null, '', `#${first.id}`);
 show(first);
 initSession().catch(err => console.warn('[account]', err));

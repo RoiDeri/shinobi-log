@@ -724,3 +724,9 @@ export const EP_RATINGS = {
   'shippuden-499': 7.4,
   'shippuden-500': 9.3,
 };
+
+// Episodes that share one video show their average.
+export function groupRating(group) {
+  const known = group.map(e => EP_RATINGS[e.id]).filter(r => r != null);
+  return known.length ? known.reduce((a, b) => a + b, 0) / known.length : null;
+}

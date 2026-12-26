@@ -1,14 +1,16 @@
 // Pure helpers for the Friends section (unit-tested; no browser APIs).
 import { allEpisodes } from './catalog.js';
+import { videoGroup, groupNums } from './watch.js';
 
-const BY_ID = new Map(allEpisodes().map(e => [e.id, e]));
+const ALL = allEpisodes();
+const BY_ID = new Map(ALL.map(e => [e.id, e]));
 export const TOTAL_EPISODES = BY_ID.size;
 
 export function describeEp(id) {
   const e = BY_ID.get(id);
   if (!e) return '';
   if (e.series === 'movies') return `${e.num} · ${e.title}`;
-  return `${e.series === 'naruto' ? 'Naruto' : 'Shippuden'} · Ep ${e.num}`;
+  return `${e.series === 'naruto' ? 'Naruto' : 'Shippuden'} · Ep ${groupNums(videoGroup(e, ALL))}`;
 }
 
 export function timeAgo(ts, now = Date.now()) {

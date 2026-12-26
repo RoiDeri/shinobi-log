@@ -8,7 +8,7 @@ import { initSession, getChoice, setChoice } from '../ui/session.js';
 import { initFriendActivity } from '../ui/friend_activity.js';
 import { initInstall } from '../ui/install.js';
 import { hasEmbed } from '../core/embeds.js';
-import { continueEpisode, watchHref } from '../core/watch.js';
+import { continueEpisode, watchHref, videoGroup, groupNums, groupTitle } from '../core/watch.js';
 
 const ARC_NAME = Object.fromEntries(ARCS.map(a => [a.id, a.name])); // replaces the old arcNameForId map
 const ALL = allEpisodes();
@@ -116,7 +116,7 @@ function computeStats() {
     else if (diffH < 24) when = diffH + 'h ago';
     else when = Math.round(diffH / 24) + 'd ago';
     document.getElementById('qs-last').textContent = when;
-    document.getElementById('qs-last-sub').textContent = ep ? `${ep.series === 'naruto' ? 'Naruto' : ep.series === 'shippuden' ? 'Shippuden' : 'Movie'} · Ep ${ep.num}` : '';
+    document.getElementById('qs-last-sub').textContent = ep ? `${ep.series === 'naruto' ? 'Naruto' : ep.series === 'shippuden' ? 'Shippuden' : 'Movie'} · Ep ${groupNums(videoGroup(ep, ORDER))}` : '';
   } else if (full.all.done > 0) {
     document.getElementById('qs-last').textContent = 'Tracked';
     document.getElementById('qs-last-sub').textContent = 'no timestamps';
@@ -141,11 +141,12 @@ function computeStats() {
   } else {
     const seriesLabel = next.series === 'naruto' ? 'Naruto' : next.series === 'shippuden' ? 'Shippuden' : 'Movies';
     const typeLabel = next.type;
+    const group = videoGroup(next, ORDER); // episodes that share one video are one stop
     document.getElementById('cc-meta').innerHTML = `
-      <span>${seriesLabel}, ${next.series === 'movies' ? next.num : 'episode ' + next.num}</span>
+      <span>${seriesLabel}, ${next.series === 'movies' ? next.num : (group.length > 1 ? 'episodes ' : 'episode ') + groupNums(group)}</span>
       <span class="w-type" data-type="${typeLabel}">${typeLabel[0].toUpperCase() + typeLabel.slice(1)}</span>
     `;
-    document.getElementById('cc-title').textContent = next.title;
+    document.getElementById('cc-title').textContent = groupTitle(group);
     document.getElementById('cc-arc').textContent =
       next.series === 'movies' || loadRevealed()[`arc-${next.arcId}`] ? ARC_NAME[next.arcId] || '' : ''; // spoiler: same rule as the tracker
 
@@ -159,8 +160,8 @@ function computeStats() {
     // Play button — only when this episode has an embed (data/embeds.js)
     const playBtn = document.getElementById('cc-play');
     playBtn.hidden = !hasEmbed(next.id);
-    playBtn.href = watchHref(next);
-    document.getElementById('cc-tracker').href = `tracker.html#ep-${next.id}`;
+    playBtn.href = watchHref(group[0]);
+    document.getElementById('cc-tracker').href = `tracker.html#ep-${group[0].id}`;
 
     // Mark button
     const markBtn = document.getElementById('cc-mark');
@@ -168,9 +169,10 @@ function computeStats() {
     markBtn.className = playBtn.hidden ? 'btn-primary' : 'btn-ghost'; // one orange CTA at a time
     markBtn.onclick = () => {
       const w2 = loadWatched();
-      w2[next.id] = Date.now();
+      const added = group.filter(e => !w2[e.id]);
+      for (const e of added) w2[e.id] = Date.now();
       saveWatched(w2);
-      pushWatched(next.id, w2[next.id]);
+      for (const e of added) pushWatched(e.id, w2[e.id]);
       cc.style.opacity = '0.6';
       setTimeout(() => {
         cc.style.opacity = '';
