@@ -8,6 +8,8 @@ if (location.protocol === 'file:' && window === window.top) {
   // The ad cover over the player, shown before playing and on every pause. The second rule catches it
   // under another name: only the player itself belongs in its wrapper.
   webFrame.insertCSS('#m4ov, #m4w > :not(video-player) { display: none !important; }', { cssOrigin: 'user' });
+  // The browser's focus ring around the whole picture after a key press (arrows, Space). Buttons keep theirs.
+  webFrame.insertCSS('media-container:focus, media-container video:focus { outline: none !important; }', { cssOrigin: 'user' });
 }
 if (window !== window.top) {
   if (/(^|\.)mp4upload\.com$|^youtube\.googleapis\.com$/.test(location.hostname)) introInVideo();

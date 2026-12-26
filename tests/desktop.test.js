@@ -50,12 +50,13 @@ test('only the app’s own pages can ask for sign-in; the player only gets the a
   const code = readFileSync(new URL('../desktop/preload.cjs', import.meta.url), 'utf8');
   const run = (href, top) => {
     const got = { on: {}, sent: [] }, window = { addEventListener: (type, fn) => { got.on[type] = fn; } }; window.top = top ? window : { postMessage: (m) => got.sent.push(m) };
-    const electron = { contextBridge: { exposeInMainWorld: (k) => { got.api = k; } }, ipcRenderer: {}, webFrame: { insertCSS: (css) => { got.css = css; } } };
+    const electron = { contextBridge: { exposeInMainWorld: (k) => { got.api = k; } }, ipcRenderer: {}, webFrame: { insertCSS: (css) => { got.css = (got.css || '') + css; } } };
     new Function('require', 'location', 'window', 'document', code)(() => electron, new URL(href), window, { addEventListener() {} });
     return got;
   };
   assert.equal(run('file:///C:/app/index.html', true).api, 'shinobiDesktop');
   assert.match(run('https://www.mp4upload.com/embed-a.html', false).css, /#m4ov/);
+  assert.match(run('https://www.mp4upload.com/embed-a.html', false).css, /media-container:focus[^}]*outline: none/); // no ring around the video in full screen
   for (const [u, t] of [['https://www.mp4upload.com/embed-a.html', false], ['https://evil.example/', false], ['file:///C:/app/index.html', false]]) assert.equal(run(u, t).api, undefined, u);
   assert.equal(run('https://drive.google.com/file/d/x/preview', false).css, undefined);
   for (const u of ['https://www.mp4upload.com/embed-a.html', 'https://youtube.googleapis.com/embed/']) assert.deepEqual(run(u, false).sent, ['shinobi:player-ready'], u);

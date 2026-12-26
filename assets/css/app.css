@@ -306,7 +306,9 @@
     .stats-bar { grid-template-columns: 1fr 1fr; }
     .series-count { display: none; }
     .controls { position: static; }
-    .search { flex-basis: 100%; max-width: none; }
+    .search { flex-basis: 100%; max-width: none; font-size: 1rem; } /* iPhones zoom in on a field with smaller text */
+    .arc-toggle { position: relative; }
+    .arc-toggle::after { content: ''; position: absolute; inset: -8px -10px -8px -12px; } /* a finger-sized target */
     .controls-sep { display: none; }
     .ep-row { grid-template-columns: 24px 3ch minmax(0, 1fr) 40px; padding-inline: 12px; gap: 10px; }
     .ep-row[data-id^=movie-] { grid-template-columns: 24px 6ch minmax(0, 1fr) 40px; }
