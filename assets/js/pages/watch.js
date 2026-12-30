@@ -1,7 +1,7 @@
 import { ARCS } from '../data/arcs.js';
 import { groupRating } from '../data/ratings.js';
 import { watchOrder } from '../core/catalog.js';
-import { loadWatched, saveWatched, loadRevealed, saveRevealed, getSkipFiller, setSkipFiller, getWide, setWide } from '../core/store.js';
+import { loadWatched, saveWatched, loadRevealed, saveRevealed, getSkipFiller, setSkipFiller, getWide, setWide, getAutoSkip, setAutoSkip } from '../core/store.js';
 import { siteUrl, imdbUrl } from '../core/links.js';
 import { continueEpisode, nextEpisode, prevEpisode, nextPlayable, videoGroup, videoGroups, groupNums, groupTitle } from '../core/watch.js';
 import { introsFor, introText } from '../core/intros.js';
@@ -153,12 +153,14 @@ window.addEventListener('hashchange', () => {
 
 // ---- skip intro (Windows app) ----
 // A website can't control another site's player. The app's preload.cjs can: it runs inside the player,
-// announces itself here, and gets this episode's intro times back.
+// announces itself here, and gets this episode's intro times back. Its "Auto-skip intro" switch is remembered here.
 let player = null;
 window.addEventListener('message', (e) => {
-  if (!window.shinobiDesktop || e.data !== 'shinobi:player-ready' || !e.source || !current) return;
+  if (!window.shinobiDesktop || !e.source || !current) return;
+  if (e.source === player && typeof e.data?.shinobiAutoSkip === 'boolean') { setAutoSkip(e.data.shinobiAutoSkip); return; }
+  if (e.data !== 'shinobi:player-ready') return;
   player = e.source;
-  player.postMessage({ shinobiIntros: introsFor(current.id) }, '*');
+  player.postMessage({ shinobiIntros: introsFor(current.id), autoSkip: getAutoSkip() }, '*');
 });
 
 // ---- controls ----

@@ -63,6 +63,38 @@ test('only the app’s own pages can ask for sign-in; the player only gets the a
   for (const u of ['https://evil.example/', 'https://mp4upload.com.evil.example/', 'file:///C:/app/index.html']) assert.deepEqual(run(u, false).sent, [], u);
   assert.deepEqual(run('https://www.mp4upload.com/embed-a.html', true).sent, []);
 });
+test('auto-skip jumps past an intro played into, not one gone back to; it can be switched while watching and is off unless asked for', () => {
+  const code = readFileSync(new URL('../desktop/preload.cjs', import.meta.url), 'utf8');
+  const start = (autoSkip) => { // the video frame inside Google Drive's page: it draws nothing itself
+    const top = { sent: [], postMessage: (m) => top.sent.push(m) }, parent = { sent: [], postMessage: (m) => parent.sent.push(m) };
+    const video = { readyState: 4, paused: false, seeking: false, currentTime: 0 }, on = {}; let tick;
+    const window = { top, parent, addEventListener: (type, fn) => { on[type] = fn; } };
+    const electron = { webFrame: { insertCSS() {} } };
+    new Function('require', 'location', 'window', 'document', 'setInterval', code)(() => electron, new URL('https://youtube.googleapis.com/embed/'), window, { querySelector: () => video }, (fn) => { tick = fn; });
+    on.message({ source: top, data: { shinobiIntros: [[60, 150], [1460, 1550]], autoSkip } });
+    return { video, top, parent, say: (data, source = parent) => on.message({ source, data }), at: (t) => { video.currentTime = t; tick(); return video.currentTime; } };
+  };
+  const a = start(true);
+  assert.equal(a.at(59), 59);
+  assert.equal(a.at(60.2), 150);
+  assert.equal(a.at(70), 70);       // went back on purpose: left alone
+  assert.equal(a.at(30), 30);
+  assert.equal(a.at(60.2), 150);    // played into it again from before
+  assert.equal(a.at(1461), 1550);   // the second episode in the same video
+  const b = start(undefined);
+  assert.equal(b.at(61), 61);
+  b.say('shinobi:toggle-auto-skip', {}); // not from the player's own page
+  assert.equal(b.video.currentTime, 61);
+  b.say('shinobi:toggle-auto-skip');
+  assert.equal(b.video.currentTime, 150); // switched on during the intro
+  assert.deepEqual(b.top.sent.at(-1), { shinobiAutoSkip: true });
+  assert.deepEqual(b.parent.sent.at(-1), { shinobiIntro: false, auto: true });
+  b.say('shinobi:toggle-auto-skip');
+  assert.deepEqual(b.top.sent.at(-1), { shinobiAutoSkip: false });
+  assert.equal(b.at(1461), 1461);
+  const c = start(true); c.video.paused = true;
+  assert.equal(c.at(61), 61);       // not while paused
+});
 test('the page copy list covers every page', () => {
   const list = readFileSync(new URL('../desktop/copy-app.mjs', import.meta.url), 'utf8');
   for (const p of ['index', 'tracker', 'watch', 'account', 'friends', 'privacy']) assert.ok(list.includes(`'${p}.html'`), p);

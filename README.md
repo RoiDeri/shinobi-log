@@ -67,7 +67,8 @@ version: use an email and password, or set a password on the website's Account p
 - **Watch page.** Every episode with a video plays in the app, with the arc's episode list beside it,
   previous/next, "Mark watched & next", a wide player and an option to skip filler. Shortcuts: `N` next,
   `P` previous, `W` watched, `T` wide player. See [Player embeds](#player-embeds).
-- **Skip intro.** In the Windows app, a button (or `S`) jumps past the opening song. Its times are set per episode (a few Shippuden episodes are still missing).
+- **Skip intro.** In the Windows app, a button (or `S`) jumps past the opening song. The "Auto-skip intro"
+  switch at the top of the video (move the mouse to see it) does it for you every time. The times are set per episode (a few Shippuden episodes are still missing).
   A website can't control another site's player, so there the Watch page shows when the intro ends instead.
 - **Search.** Find any episode in the tracker by title or number.
 
@@ -152,7 +153,7 @@ as one line ("22–23"), ticked together; progress still counts each episode. Th
 ### Intro times
 
 `assets/js/data/intros.js` holds where the opening song starts and ends in each video. The times were measured from
-these exact videos, so if you replace a video, measure its intro again or remove its entry. The button itself is in
+these exact videos, so if you replace a video, measure its intro again or remove its entry. The button and the auto-skip switch are in
 `desktop/preload.cjs`.
 
 ### Refreshing the list
